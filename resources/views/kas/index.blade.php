@@ -1,0 +1,83 @@
+@extends('layouts.keuangan')
+
+@section('title', 'Data Kas')
+@section('page-title', 'Data Kas')
+
+@section('content')
+
+<div class="panel">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+            <h3>Daftar Kas Organisasi</h3>
+            <p style="color:#5C4A4D; font-size:13px;">
+                Kelola sumber kas dan saldo awal organisasi.
+            </p>
+        </div>
+
+        <a href="{{ route('kas.create') }}" class="btn">
+            + Tambah Kas
+        </a>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Nama Kas</th>
+                <th>Saldo Awal</th>
+                <th>Keterangan</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @forelse($kas as $item)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td>{{ $item->nama_kas }}</td>
+                    <td>
+                        Rp{{ number_format((float) $item->saldo_awal, 0, ',', '.') }}
+                    </td>
+                    <td>{{ $item->keterangan ?? '-' }}</td>
+                    <td>
+                        @if($item->status_aktif)
+                            <span class="badge badge-income">Aktif</span>
+                        @else
+                            <span class="badge badge-expense">Tidak Aktif</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a href="{{ route('kas.edit', $item->id) }}"
+                               class="btn btn-warning">
+                                Edit
+                            </a>
+
+                            <form action="{{ route('kas.destroy', $item->id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Yakin ingin menghapus data kas ini?')">
+                                @csrf
+                                @method('DELETE')
+
+                                <button type="submit" class="btn btn-danger">
+                                    Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:25px;">
+                        Belum ada data kas. Silakan tambahkan kas baru.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+</div>
+
+@endsection

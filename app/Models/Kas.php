@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Kas extends Model
+{
+    use HasFactory;
+
+    protected $table = 'kas';
+
+    protected $fillable = [
+        'nama_kas',
+        'saldo_awal',
+        'keterangan',
+        'status_aktif',
+    ];
+
+    protected $casts = [
+        'saldo_awal' => 'decimal:2',
+        'status_aktif' => 'boolean',
+    ];
+
+    public function transaksi()
+    {
+        return $this->hasMany(Transaksi::class, 'kas_id');
+    }
+}

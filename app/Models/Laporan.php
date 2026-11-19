@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Laporan extends Model
+{
+    use HasFactory;
+
+    protected $table = 'laporan';
+
+    protected $fillable = [
+        'user_id',
+        'kas_id',
+        'judul_laporan',
+        'periode_mulai',
+        'periode_selesai',
+        'saldo_awal',
+        'total_pemasukan',
+        'total_pengeluaran',
+        'saldo_akhir',
+        'file_laporan',
+        'status',
+    ];
+
+    protected $casts = [
+        'periode_mulai' => 'date',
+        'periode_selesai' => 'date',
+        'saldo_awal' => 'decimal:2',
+        'total_pemasukan' => 'decimal:2',
+        'total_pengeluaran' => 'decimal:2',
+        'saldo_akhir' => 'decimal:2',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function kas()
+    {
+        return $this->belongsTo(Kas::class, 'kas_id');
+    }
+}
