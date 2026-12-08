@@ -12,16 +12,16 @@ Proyek ini dikerjakan guna memenuhi tugas mata kuliah **Proyek Perangkat Lunak**
 
 | No | Nama | NIM |
 |---|---|---|
-| 1 | [Minawati Prasetyaningsih] | [12241981] |
-| 2 | [Alif Febriansyah] | [12241983] |
-| 3 | [Rendi Krisdian] | [12241986] |
-| 4 | [Shofi Nur Sabrina] | [12241987] |
-| 5 | [Novia Fitriyanti] | [12241990] |
+| 1 | Minawati Prasetyaningsih | 12241981 |
+| 2 | Alif Febriansyah | 12241983 |
+| 3 | Rendi Krisdian | 12241986 |
+| 4 | Shofi Nur Sabrina | 12241987 |
+| 5 | Novia Fitriyanti | 12241990 |
 
 
-**Dosen Pengampu:** [Wahyu Widodo, S.Kom., M.Kom.]
+**Dosen Pengampu:** Wahyu Widodo, S.Kom., M.Kom.
 
-**Program Studi / Kampus:** [Informatika / STMIK El Rahma Yogyakarta]
+**Program Studi / Kampus:** Informatika / STMIK El Rahma Yogyakarta
 
 ---
 
