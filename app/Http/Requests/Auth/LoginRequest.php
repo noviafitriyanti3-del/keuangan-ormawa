@@ -49,6 +49,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Tolak akun yang sudah dinonaktifkan oleh Admin.
+        if (! Auth::user()->status_aktif) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda tidak aktif. Silakan hubungi Admin.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

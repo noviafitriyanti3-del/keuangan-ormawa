@@ -69,7 +69,17 @@ Route::middleware(['auth'])->group(function () {
     // DATA ANGGOTA
     // ==================================================
 
-    Route::resource('anggota', AnggotaController::class);
+    // Hanya Admin yang boleh mengelola pengguna.
+    Route::middleware('role:admin')->group(function () {
+
+        // Aktifkan / nonaktifkan akun
+        Route::patch('/anggota/{id}/status', [AnggotaController::class, 'toggleStatus'])
+            ->name('anggota.status');
+
+        // CRUD anggota (tanpa show & destroy karena tidak ada di controller)
+        Route::resource('anggota', AnggotaController::class)
+            ->except(['show', 'destroy']);
+    });
 
 
     // ==================================================

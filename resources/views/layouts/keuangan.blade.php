@@ -344,10 +344,12 @@
 
         <div class="menu-title">Manajemen</div>
 
-        <a href="{{ route('anggota.index') }}"
-           class="{{ request()->routeIs('anggota.*') ? 'active' : '' }}">
-            Anggota
-        </a>
+        @if(Auth::user()->role === 'admin')
+            <a href="{{ route('anggota.index') }}"
+               class="{{ request()->routeIs('anggota.*') ? 'active' : '' }}">
+                Anggota
+            </a>
+        @endif
 
         <a href="{{ route('notifikasi.index') }}"
            class="{{ request()->routeIs('notifikasi.*') ? 'active' : '' }}">
