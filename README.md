@@ -98,14 +98,3 @@ Aplikasi menyimpan data dalam beberapa tabel utama:
 | `routes/web.php` | Daftar alamat halaman aplikasi |
 | `tests` | File pengujian otomatis |
 | `docs` | Dokumen pendukung, seperti skenario pengujian |
-
-## Pengujian
-
-Modul Manajemen Anggota sudah dilengkapi pengujian, yang mencakup:
-
-- tambah, ubah, dan validasi data pengguna,
-- pengaktifan dan penonaktifan akun,
-- pembatasan hak akses berdasarkan peran,
-- penolakan login untuk akun yang dinonaktifkan.
-
-Daftar skenario pengujian manual tersedia di folder `docs`, sedangkan pengujian otomatisnya ada di `tests/Feature/AnggotaTest.php`.
