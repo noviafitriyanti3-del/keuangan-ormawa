@@ -1,66 +1,111 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Keuangan Ormawa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Sistem Informasi Pengelolaan Keuangan Organisasi Mahasiswa**
 
-## About Laravel
+Keuangan Ormawa adalah aplikasi web untuk membantu organisasi mahasiswa (ormawa) mencatat dan memantau keuangannya. Semua catatan pemasukan, pengeluaran, kas, dan laporan disimpan dalam satu sistem, sehingga pengurus tidak perlu lagi mencatat secara manual di buku atau lembar kerja yang terpisah-pisah.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tentang Proyek
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Proyek ini dikerjakan guna memenuhi tugas mata kuliah **Proyek Perangkat Lunak**.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Tim Pengembang**
 
-## Learning Laravel
+| No | Nama | NIM | Peran dalam Tim |
+|---|---|---|---|
+| 1 | [Minawati Prasetyaningsih] | [12241981] |
+| 2 | [Alif Febriansyah] | [12241983] |
+| 3 | [Rendi Krisdian] | [12241986] |
+| 4 | [Shofi Nur Sabrina] | [12241987] |
+| 5 | [Novia Fitriyanti] | [12241990] |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+**Dosen Pengampu:** [Wahyu Widodo, S.Kom., M.Kom.]
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Program Studi / Kampus:** [Informatika / STMIK El Rahma Yogyakarta]
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Latar Belakang dan Tujuan
 
-### Premium Partners
+Pencatatan keuangan di organisasi mahasiswa sering dilakukan secara manual. Cara ini mudah salah catat, sulit dilacak, dan memakan waktu saat harus menyusun laporan. Aplikasi ini dibuat untuk:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+- mencatat keuangan organisasi secara rapi dan terpusat,
+- memudahkan pengurus melihat kondisi kas kapan saja,
+- membuat laporan keuangan dengan cepat dan dapat diunduh dalam bentuk PDF,
+- mengatur siapa saja yang boleh memakai sistem sesuai perannya.
 
-## Contributing
+## Fitur Utama
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Fitur | Penjelasan |
+|---|---|
+| Login dan Profil | Pengguna masuk dengan email dan password, serta dapat mengubah data profilnya sendiri. |
+| Dashboard | Halaman awal yang menampilkan ringkasan kondisi keuangan organisasi. |
+| Transaksi | Mencatat uang masuk (pemasukan) dan uang keluar (pengeluaran), lengkap dengan detail setiap transaksi. |
+| Kas | Mengelola data kas organisasi sebagai tempat penyimpanan dana. |
+| Kategori | Mengelompokkan transaksi, misalnya iuran, konsumsi, atau perlengkapan, agar mudah dirangkum. |
+| Laporan Keuangan | Menampilkan laporan keuangan beserta riwayatnya, dan dapat diunduh sebagai file PDF. |
+| Notifikasi | Pemberitahuan di dalam aplikasi yang dapat ditandai sudah dibaca satu per satu atau sekaligus, dan dapat dihapus. |
+| Manajemen Anggota | Menambah akun, mengubah data, mengatur peran, serta mengaktifkan atau menonaktifkan akun pengguna. Fitur ini khusus untuk Admin. |
 
-## Code of Conduct
+## Peran Pengguna
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Aplikasi memiliki tiga peran:
 
-## Security Vulnerabilities
+| Peran | Gambaran Tugas |
+|---|---|
+| **Admin** | Mengelola akun pengguna dan pengaturan aplikasi. Hanya Admin yang dapat membuka halaman Manajemen Anggota. |
+| **Bendahara** | Mengelola data keuangan organisasi. |
+| **Anggota** | Pengguna biasa dengan akses terbatas. |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Akun yang dinonaktifkan oleh Admin tidak dapat masuk ke dalam sistem.
 
-## License
+## Data yang Dikelola
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Aplikasi menyimpan data dalam beberapa tabel utama:
+
+| Data | Isi |
+|---|---|
+| Pengguna | Nama, email, password (disimpan dalam bentuk terenkripsi), peran, dan status aktif |
+| Kategori | Kelompok jenis transaksi |
+| Kegiatan | Kegiatan organisasi yang berkaitan dengan keuangan |
+| Kas | Data kas organisasi |
+| Transaksi | Catatan pemasukan dan pengeluaran |
+| Laporan | Hasil rekap keuangan, termasuk saldo awal dan kas yang dilaporkan |
+| Notifikasi | Pesan pemberitahuan untuk pengguna beserta jenisnya |
+
+## Teknologi
+
+| Bagian | Teknologi |
+|---|---|
+| Bahasa pemrograman | PHP 8.1 atau lebih baru |
+| Framework | Laravel 10 |
+| Database | MySQL |
+| Tampilan | Blade, Tailwind CSS, dan Alpine.js |
+| Pengelola aset tampilan | Vite |
+| Pembuat PDF | DomPDF |
+| Login dan autentikasi | Laravel Breeze |
+| Pengujian | PHPUnit |
+
+## Struktur Proyek
+
+| Folder | Isi |
+|---|---|
+| `app/Http/Controllers` | Pengatur alur setiap halaman, misalnya transaksi, kas, laporan, dan anggota |
+| `app/Models` | Model data: Kas, Kategori, Kegiatan, Transaksi, Laporan, Notifikasi, dan User |
+| `app/Services` | Layanan tambahan, misalnya pengiriman notifikasi |
+| `database/migrations` | Rancangan tabel database |
+| `resources/views` | Tampilan halaman |
+| `routes/web.php` | Daftar alamat halaman aplikasi |
+| `tests` | File pengujian otomatis |
+| `docs` | Dokumen pendukung, seperti skenario pengujian |
+
+## Pengujian
+
+Modul Manajemen Anggota sudah dilengkapi pengujian, yang mencakup:
+
+- tambah, ubah, dan validasi data pengguna,
+- pengaktifan dan penonaktifan akun,
+- pembatasan hak akses berdasarkan peran,
+- penolakan login untuk akun yang dinonaktifkan.
+
+Daftar skenario pengujian manual tersedia di folder `docs`, sedangkan pengujian otomatisnya ada di `tests/Feature/AnggotaTest.php`.
