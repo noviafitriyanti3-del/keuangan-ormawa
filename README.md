@@ -10,8 +10,8 @@ Proyek ini dikerjakan guna memenuhi tugas mata kuliah **Proyek Perangkat Lunak**
 
 **Tim Pengembang**
 
-| No | Nama | NIM | Peran dalam Tim |
-|---|---|---|---|
+| No | Nama | NIM |
+|---|---|---|
 | 1 | [Minawati Prasetyaningsih] | [12241981] |
 | 2 | [Alif Febriansyah] | [12241983] |
 | 3 | [Rendi Krisdian] | [12241986] |
