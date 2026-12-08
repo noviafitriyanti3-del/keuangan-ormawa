@@ -281,4 +281,20 @@ class AnggotaTest extends TestCase
         $this->assertContains($response->getStatusCode(), [403, 404, 405]);
         $this->assertDatabaseHas('users', ['id' => $target->id]);
     }
+
+    public function test_pengguna_nonaktif_yang_sudah_login_dikeluarkan_dari_dashboard(): void
+    {
+        $user = User::factory()->create([
+            'role' => 'anggota',
+            'status_aktif' => false,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get(route('dashboard'));
+
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
 }
