@@ -9,11 +9,22 @@ use Illuminate\Validation\Rule;
 
 class AnggotaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $anggota = User::orderBy('name')->get();
+        $search = trim($request->query('search', ''));
 
-        return view('anggota.index', compact('anggota'));
+        $anggota = User::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('email', 'like', "%{$search}%")
+                      ->orWhere('role', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('name')
+            ->get();
+
+        return view('anggota.index', compact('anggota', 'search'));
     }
 
     public function create()
