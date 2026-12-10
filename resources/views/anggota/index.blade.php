@@ -1,4 +1,3 @@
-
 @extends('layouts.keuangan')
 
 @section('content')
@@ -78,6 +77,23 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body">
+
+            {{-- FORM PENCARIAN (BARU) --}}
+            <form method="GET" action="{{ route('anggota.index') }}" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="search" value="{{ $search }}"
+                           class="form-control"
+                           placeholder="Cari nama, email, atau peran...">
+                    <button type="submit" class="btn text-white" style="background:#7A1626;">
+                        Cari
+                    </button>
+                    @if($search !== '')
+                        <a href="{{ route('anggota.index') }}" class="btn btn-outline-secondary">
+                            Reset
+                        </a>
+                    @endif
+                </div>
+            </form>
 
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
@@ -160,7 +176,11 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="text-center text-muted py-4">
-                                    Belum ada data pengguna.
+                                    @if($search !== '')
+                                        Data dengan kata kunci "<strong>{{ $search }}</strong>" tidak ditemukan.
+                                    @else
+                                        Belum ada data pengguna.
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse
