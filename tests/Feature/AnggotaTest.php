@@ -295,6 +295,40 @@ class AnggotaTest extends TestCase
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors('email');
 
-        $this->assertGuest();
-    }
+        $this->assertGuest();}
+public function test_admin_dapat_mencari_anggota_berdasarkan_nama_email_dan_role(): void
+{
+    $admin = $this->admin();
+
+    User::factory()->create([
+        'name' => 'Novia Fitriyanti',
+        'email' => 'novia@ormawa.test',
+        'role' => 'anggota',
+    ]);
+
+    User::factory()->create([
+        'name' => 'Budi Santoso',
+        'email' => 'budi@ormawa.test',
+        'role' => 'bendahara',
+    ]);
+
+    $this->actingAs($admin)
+        ->get('/anggota?search=Novia')
+        ->assertOk()
+        ->assertSee('Novia Fitriyanti')
+        ->assertDontSee('Budi Santoso');
+
+    $this->actingAs($admin)
+        ->get('/anggota?search=budi@ormawa.test')
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertDontSee('Novia Fitriyanti');
+
+    $this->actingAs($admin)
+        ->get('/anggota?search=bendahara')
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertDontSee('Novia Fitriyanti');
+}
+
 }
