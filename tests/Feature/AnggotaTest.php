@@ -295,40 +295,41 @@ class AnggotaTest extends TestCase
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors('email');
 
-        $this->assertGuest();}
-public function test_admin_dapat_mencari_anggota_berdasarkan_nama_email_dan_role(): void
-{
-    $admin = $this->admin();
+               $this->assertGuest();
+    }
 
-    User::factory()->create([
-        'name' => 'Novia Fitriyanti',
-        'email' => 'novia@ormawa.test',
-        'role' => 'anggota',
-    ]);
+    public function test_admin_dapat_mencari_anggota_berdasarkan_nama_email_dan_role(): void
+    {
+        $admin = $this->admin();
 
-    User::factory()->create([
-        'name' => 'Budi Santoso',
-        'email' => 'budi@ormawa.test',
-        'role' => 'bendahara',
-    ]);
+        User::factory()->create([
+            'name' => 'Anggota Ormawa',
+            'email' => 'anggota@ormawa.test',
+            'role' => 'anggota',
+        ]);
 
-    $this->actingAs($admin)
-        ->get('/anggota?search=Novia')
-        ->assertOk()
-        ->assertSee('Novia Fitriyanti')
-        ->assertDontSee('Budi Santoso');
+        User::factory()->create([
+            'name' => 'Bendahara Ormawa',
+            'email' => 'bendahara@ormawa.test',
+            'role' => 'bendahara',
+        ]);
 
-    $this->actingAs($admin)
-        ->get('/anggota?search=budi@ormawa.test')
-        ->assertOk()
-        ->assertSee('Budi Santoso')
-        ->assertDontSee('Novia Fitriyanti');
+        $this->actingAs($admin)
+            ->get('/anggota?search=Anggota')
+            ->assertOk()
+            ->assertSee('Anggota Ormawa')
+            ->assertDontSee('Bendahara Ormawa');
 
-    $this->actingAs($admin)
-        ->get('/anggota?search=bendahara')
-        ->assertOk()
-        ->assertSee('Budi Santoso')
-        ->assertDontSee('Novia Fitriyanti');
-}
+        $this->actingAs($admin)
+            ->get('/anggota?search=bendahara@ormawa.test')
+            ->assertOk()
+            ->assertSee('Bendahara Ormawa')
+            ->assertDontSee('Anggota Ormawa');
 
+        $this->actingAs($admin)
+            ->get('/anggota?search=bendahara')
+            ->assertOk()
+            ->assertSee('Bendahara Ormawa')
+            ->assertDontSee('Anggota Ormawa');
+    }
 }
