@@ -86,6 +86,15 @@
 
             <tr>
                 <td style="padding:12px; border-bottom:1px solid #E7DED6;">
+                    Sumber / Tujuan Dana
+                </td>
+                <td style="padding:12px; border-bottom:1px solid #E7DED6;">
+                    {{ $transaksi->sumber_atau_tujuan ?: '-' }}
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding:12px; border-bottom:1px solid #E7DED6;">
                     Keterangan
                 </td>
                 <td style="padding:12px; border-bottom:1px solid #E7DED6;">
@@ -96,10 +105,25 @@
         </table>
     </div>
 
+    {{-- Riwayat perubahan (OI-01, NFR-10) --}}
+    @if($transaksi->log->isNotEmpty())
+        <h4 style="margin-top:25px;">Riwayat Perubahan</h4>
+        <ul style="margin-top:8px; padding-left:18px;">
+            @foreach($transaksi->log as $entri)
+                <li>{{ $entri->created_at->format('d-m-Y H:i') }} — {{ ucfirst($entri->aksi) }} oleh {{ $entri->user->name ?? '-' }}</li>
+            @endforeach
+        </ul>
+    @endif
+
     {{-- Bukti Transaksi --}}
     <h4 style="margin-top:25px;">Bukti Transaksi</h4>
 
-    @if($transaksi->bukti_transaksi)
+    @if(auth()->user()->role === 'anggota')
+        <p style="color:#5C4A4D; background:#FBF1F1; padding:15px; border-radius:8px;">
+            Bukti transaksi hanya dapat dilihat oleh Admin dan Bendahara.
+        </p>
+
+    @elseif($transaksi->bukti_transaksi)
 
         @php
             $file = $transaksi->bukti_transaksi;
@@ -109,14 +133,14 @@
         @if(in_array($extension, ['jpg', 'jpeg', 'png']))
             <div style="margin-top:12px;">
                 <img
-                    src="{{ asset('storage/' . $file) }}"
+                    src="{{ route('transaksi.bukti', $transaksi) }}"
                     alt="Bukti Transaksi"
                     style="max-width:100%; max-height:450px; border-radius:10px; border:1px solid #E7DED6;"
                 >
             </div>
 
             <div style="margin-top:12px;">
-                <a href="{{ asset('storage/' . $file) }}"
+                <a href="{{ route('transaksi.bukti', $transaksi) }}"
                    target="_blank"
                    rel="noopener"
                    class="btn">
@@ -128,7 +152,7 @@
             <div style="background:#FBF1F1; padding:15px; border-radius:8px;">
                 <p>Dokumen bukti transaksi tersedia dalam format PDF.</p>
 
-                <a href="{{ asset('storage/' . $file) }}"
+                <a href="{{ route('transaksi.bukti', $transaksi) }}"
                    target="_blank"
                    rel="noopener"
                    class="btn">

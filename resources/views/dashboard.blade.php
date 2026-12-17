@@ -1,3 +1,4 @@
+
 @extends('layouts.keuangan')
 
 @section('title', 'Dashboard')
@@ -35,22 +36,129 @@
     </div>
 
     <div class="panel">
-        <p style="color:#5C4A4D;">Total Pemasukan</p>
-
+        <p style="color:#5C4A4D;">Pemasukan {{ $namaBulan }}</p>
         <h2 style="color:#15803D;">
-            Rp{{ number_format((float)$totalPemasukan, 0, ',', '.') }}
+            Rp{{ number_format((float)$pemasukanBulanIni, 0, ',', '.') }}
         </h2>
     </div>
 
     <div class="panel">
-        <p style="color:#5C4A4D;">Total Pengeluaran</p>
-
+        <p style="color:#5C4A4D;">Pengeluaran {{ $namaBulan }}</p>
         <h2 style="color:#C0171F;">
-            Rp{{ number_format((float)$totalPengeluaran, 0, ',', '.') }}
+            Rp{{ number_format((float)$pengeluaranBulanIni, 0, ',', '.') }}
         </h2>
     </div>
 
 </div>
+
+{{-- Grafik Pemasukan dan Pengeluaran per Bulan (FR-29) --}}
+<div class="panel" style="margin-bottom:20px;">
+
+    <h3 style="margin-bottom:20px;">
+        Grafik Pemasukan dan Pengeluaran per Bulan
+    </h3>
+
+    <div style="position:relative; height:350px;">
+        <canvas id="grafikBulanan"
+                role="img"
+                aria-label="Grafik garis pemasukan dan pengeluaran per bulan">
+        </canvas>
+    </div>
+
+</div>
+
+{{-- Chart.js --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<script>
+    const dataGrafik = @json($grafik);
+
+    new Chart(document.getElementById('grafikBulanan'), {
+        type: 'line',
+
+        data: {
+            labels: dataGrafik.map(d => d.bulan),
+
+            datasets: [
+                {
+                    label: 'Pemasukan',
+                    data: dataGrafik.map(d => Number(d.pemasukan)),
+                    borderColor: '#15803D',
+                    backgroundColor: 'rgba(21, 128, 61, 0.10)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#15803D',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                },
+                {
+                    label: 'Pengeluaran',
+                    data: dataGrafik.map(d => Number(d.pengeluaran)),
+                    borderColor: '#C0171F',
+                    backgroundColor: 'rgba(192, 23, 31, 0.08)',
+                    borderWidth: 3,
+                    tension: 0.35,
+                    fill: true,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: '#C0171F',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': Rp' +
+                                new Intl.NumberFormat('id-ID').format(context.parsed.y);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return 'Rp' +
+                                new Intl.NumberFormat('id-ID').format(value);
+                        }
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
 
 {{-- Transaksi Terbaru --}}
 <div class="panel">

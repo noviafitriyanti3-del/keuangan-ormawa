@@ -14,6 +14,8 @@ class Laporan extends Model
     protected $fillable = [
         'user_id',
         'kas_id',
+        'kegiatan_id',
+        'jenis_periode',
         'judul_laporan',
         'periode_mulai',
         'periode_selesai',
@@ -37,6 +39,11 @@ class Laporan extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function kegiatan()
+    {
+        return $this->belongsTo(Kegiatan::class, 'kegiatan_id');
     }
 
     public function kas()

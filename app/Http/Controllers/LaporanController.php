@@ -7,6 +7,8 @@ use App\Models\Transaksi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use App\Models\Laporan;
+use App\Models\Kegiatan;
+use App\Services\NotifikasiService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -19,7 +21,15 @@ class LaporanController extends Controller
             'tanggal_mulai' => 'nullable|date',
             'tanggal_akhir' => 'nullable|date|after_or_equal:tanggal_mulai',
             'kas_id' => 'nullable|exists:kas,id',
+            'jenis_periode' => 'nullable|in:mingguan,bulanan,semester,kegiatan',
+            'kegiatan_id' => 'required_if:jenis_periode,kegiatan|nullable|exists:kegiatan,id',
+        ], [
+            'kegiatan_id.required_if' => 'Pilih kegiatan untuk laporan per kegiatan.',
         ]);
+
+        $jenisPeriode = $request->jenis_periode ?? 'bulanan';
+        $kegiatanTerpilih = $jenisPeriode === 'kegiatan' ? $request->kegiatan_id : null;
+        $daftarKegiatan = Kegiatan::orderBy('nama_kegiatan')->get();
 
         // Periode default: bulan berjalan
         $tanggalMulai = $request->tanggal_mulai
@@ -71,6 +81,10 @@ class LaporanController extends Controller
             $queryTransaksi->where('kas_id', $kasTerpilih);
         }
 
+        if ($kegiatanTerpilih) {
+            $queryTransaksi->where('kegiatan_id', $kegiatanTerpilih);
+        }
+
         $transaksi = (clone $queryTransaksi)
             ->orderBy('tanggal')
             ->get();
@@ -115,7 +129,10 @@ class LaporanController extends Controller
             'totalPengeluaran',
             'saldoAkhir',
             'transaksi',
-            'ringkasanKategori'
+            'ringkasanKategori',
+            'jenisPeriode',
+            'kegiatanTerpilih',
+            'daftarKegiatan'
         ));
     }
 
@@ -125,8 +142,13 @@ class LaporanController extends Controller
             'tanggal_mulai' => 'required|date',
             'tanggal_akhir' => 'required|date|after_or_equal:tanggal_mulai',
             'kas_id' => 'nullable|exists:kas,id',
+            'jenis_periode' => 'required|in:mingguan,bulanan,semester,kegiatan',
+            'kegiatan_id' => 'required_if:jenis_periode,kegiatan|nullable|exists:kegiatan,id',
+        ], [
+            'kegiatan_id.required_if' => 'Pilih kegiatan untuk laporan per kegiatan.',
         ]);
 
+        $kegiatanTerpilih = $request->jenis_periode === 'kegiatan' ? $request->kegiatan_id : null;
         $tanggalMulai = $request->tanggal_mulai;
         $tanggalAkhir = $request->tanggal_akhir;
         $kasTerpilih = $request->kas_id;
@@ -169,6 +191,10 @@ class LaporanController extends Controller
             $queryTransaksi->where('kas_id', $kasTerpilih);
         }
 
+        if ($kegiatanTerpilih) {
+            $queryTransaksi->where('kegiatan_id', $kegiatanTerpilih);
+        }
+
         $totalPemasukan = (float) (clone $queryTransaksi)
             ->where('jenis', 'pemasukan')
             ->sum('jumlah');
@@ -182,7 +208,9 @@ class LaporanController extends Controller
             - $totalPengeluaran;
 
         // Menyimpan riwayat laporan
-        Laporan::create([
+        $laporan = Laporan::create([
+            'jenis_periode' => $request->jenis_periode,
+            'kegiatan_id' => $kegiatanTerpilih,
             'user_id' => auth()->id(),
             'kas_id' => $kasTerpilih,
             'judul_laporan' => 'Laporan Keuangan ' .
@@ -197,6 +225,15 @@ class LaporanController extends Controller
             'saldo_akhir' => $saldoAkhir,
             'status' => 'draft',
         ]);
+
+        // FR-31: beri tahu pengguna lain bahwa laporan tersedia
+        NotifikasiService::kirimKePenggunaLain(
+            'Laporan Baru Tersedia',
+            $laporan->judul_laporan . ' telah dibuat.',
+            'info',
+            route('laporan.show', $laporan->id, false),
+            auth()->id()
+        );
 
         return redirect()
             ->route('laporan.riwayat')

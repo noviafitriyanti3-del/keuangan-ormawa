@@ -15,9 +15,11 @@
             </p>
         </div>
 
+        @if(auth()->user()->isBendahara())
         <a href="{{ route('kategori.create') }}" class="btn">
             + Tambah Kategori
         </a>
+        @endif
     </div>
 
     <table class="table">
@@ -27,7 +29,9 @@
                 <th>Nama Kategori</th>
                 <th>Jenis</th>
                 <th>Deskripsi</th>
+                @if(auth()->user()->isBendahara())
                 <th>Aksi</th>
+                @endif
             </tr>
         </thead>
 
@@ -48,6 +52,7 @@
 
                     <td>{{ $kategori->deskripsi ?? '-' }}</td>
 
+                    @if(auth()->user()->isBendahara())
                     <td>
                         <div class="actions">
                             <a href="{{ route('kategori.edit', $kategori->id) }}"
@@ -67,10 +72,11 @@
                             </form>
                         </div>
                     </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" style="text-align:center; padding:25px;">
+                    <td colspan="{{ auth()->user()->isBendahara() ? 5 : 4 }}" style="text-align:center; padding:25px;">
                         Belum ada kategori. Silakan tambahkan kategori baru.
                     </td>
                 </tr>

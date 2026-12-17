@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Transaksi extends Model
 {
@@ -19,6 +20,7 @@ class Transaksi extends Model
         'jenis',
         'tanggal',
         'jumlah',
+        'sumber_atau_tujuan',
         'keterangan',
         'bukti_transaksi',
     ];
@@ -27,6 +29,19 @@ class Transaksi extends Model
         'tanggal' => 'date',
         'jumlah' => 'decimal:2',
     ];
+
+    /** Ekspresi tahun-bulan yang portabel untuk MySQL (produksi) dan SQLite (pengujian). */
+    public static function ekspresiBulan(): string
+    {
+        return DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', tanggal)"
+            : "DATE_FORMAT(tanggal, '%Y-%m')";
+    }
+
+    public function log()
+    {
+        return $this->hasMany(TransaksiLog::class, 'transaksi_id')->latest();
+    }
 
     public function kas()
     {

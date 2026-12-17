@@ -172,10 +172,12 @@
                 Kembali
             </a>
 
+            @if(! auth()->user()->isAnggota())
             <a href="{{ route('laporan.pdf', $laporan->id) }}"
                class="btn-laporan btn-pdf">
                 Download PDF
             </a>
+            @endif
 
             <button type="button"
                     onclick="window.print()"

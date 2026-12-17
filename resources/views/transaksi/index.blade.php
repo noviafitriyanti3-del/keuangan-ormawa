@@ -188,6 +188,7 @@
                 <tr>
                     <th>No.</th>
                     <th>Tanggal</th>
+                    <th>Sumber / Tujuan</th>
                     <th>Keterangan</th>
                     <th>Kategori</th>
                     <th>Kas</th>
@@ -209,6 +210,10 @@
 
                         <td>
                             {{ $item->tanggal->format('d-m-Y') }}
+                        </td>
+
+                        <td>
+                            {{ $item->sumber_atau_tujuan ?? '-' }}
                         </td>
 
                         <td>

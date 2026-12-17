@@ -36,7 +36,26 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Ringkasan bulan berjalan (UI/UX bagian 6.3)
+        $bulanIndonesia = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        $namaBulan = $bulanIndonesia[now()->month - 1] . ' ' . now()->year;
+        $periodeBulan = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
+        $pemasukanBulanIni = Transaksi::where('jenis', 'pemasukan')->whereBetween('tanggal', $periodeBulan)->sum('jumlah');
+        $pengeluaranBulanIni = Transaksi::where('jenis', 'pengeluaran')->whereBetween('tanggal', $periodeBulan)->sum('jumlah');
+
+        // Data grafik per bulan (FR-29), sumber sama dengan API /api/statistik/bulanan
+        $grafik = Transaksi::selectRaw(Transaksi::ekspresiBulan() . " AS bulan,
+                SUM(CASE WHEN jenis = 'pemasukan' THEN jumlah ELSE 0 END) AS pemasukan,
+                SUM(CASE WHEN jenis = 'pengeluaran' THEN jumlah ELSE 0 END) AS pengeluaran")
+            ->groupBy('bulan')
+            ->orderBy('bulan')
+            ->get();
+
         return view('dashboard', compact(
+            'grafik',
+            'namaBulan',
+            'pemasukanBulanIni',
+            'pengeluaranBulanIni',
             'totalSaldoKas',
             'totalPemasukan',
             'totalPengeluaran',

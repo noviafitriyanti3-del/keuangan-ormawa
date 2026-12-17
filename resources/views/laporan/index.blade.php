@@ -75,6 +75,28 @@
             </select>
         </div>
 
+        <div class="form-group">
+            <label>Jenis Periode</label>
+            <select name="jenis_periode" class="form-control">
+                @foreach(['mingguan' => 'Mingguan', 'bulanan' => 'Bulanan', 'semester' => 'Semester', 'kegiatan' => 'Per Kegiatan'] as $nilai => $label)
+                    <option value="{{ $nilai }}" {{ $jenisPeriode === $nilai ? 'selected' : '' }}>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Kegiatan (untuk laporan per kegiatan)</label>
+            <select name="kegiatan_id" class="form-control">
+                <option value="">-- Pilih kegiatan --</option>
+                @foreach($daftarKegiatan as $keg)
+                    <option value="{{ $keg->id }}"
+                            data-mulai="{{ $keg->tanggal_mulai ? \Carbon\Carbon::parse($keg->tanggal_mulai)->toDateString() : '' }}"
+                            data-selesai="{{ $keg->tanggal_selesai ? \Carbon\Carbon::parse($keg->tanggal_selesai)->toDateString() : '' }}"
+                            {{ $kegiatanTerpilih == $keg->id ? 'selected' : '' }}>{{ $keg->nama_kegiatan }}</option>
+                @endforeach
+            </select>
+        </div>
+
         <button type="submit" class="btn">
             Tampilkan Laporan
         </button>
@@ -86,7 +108,8 @@
 
     </form>
 
-    {{-- FORM SIMPAN RIWAYAT LAPORAN --}}
+    {{-- FORM SIMPAN RIWAYAT LAPORAN (Admin dan Bendahara; Anggota baca saja, FR-26) --}}
+    @if(auth()->user()->role !== 'anggota')
     <form
         action="{{ route('laporan.store') }}"
         method="POST"
@@ -113,11 +136,15 @@
             value="{{ $kasTerpilih }}"
         >
 
+        <input type="hidden" name="jenis_periode" value="{{ $jenisPeriode }}">
+        <input type="hidden" name="kegiatan_id" value="{{ $kegiatanTerpilih }}">
+
         <button type="submit" class="btn">
             Simpan Riwayat Laporan
         </button>
 
     </form>
+    @endif
 
 </div>
 
@@ -338,5 +365,48 @@
     </div>
 
 </div>
+
+<script>
+    // Tanggal laporan terisi otomatis menurut jenis periode; tetap bisa diubah manual.
+    (function () {
+        const jenis = document.querySelector('select[name=jenis_periode]');
+        const mulai = document.querySelector('input[type=date][name=tanggal_mulai]');
+        const akhir = document.querySelector('input[type=date][name=tanggal_akhir]');
+        const kegiatan = document.querySelector('select[name=kegiatan_id]');
+        if (!jenis || !mulai || !akhir || !kegiatan) return;
+
+        const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const isi = (a, b) => { mulai.value = fmt(a); akhir.value = fmt(b); };
+
+        function aturTanggal() {
+            const acuan = mulai.value ? new Date(mulai.value + 'T00:00:00') : new Date();
+            const y = acuan.getFullYear(), m = acuan.getMonth();
+
+            if (jenis.value === 'mingguan') {
+                const hari = acuan.getDay() || 7; // Senin = 1
+                const awal = new Date(y, m, acuan.getDate() - hari + 1);
+                isi(awal, new Date(awal.getFullYear(), awal.getMonth(), awal.getDate() + 6));
+            } else if (jenis.value === 'bulanan') {
+                isi(new Date(y, m, 1), new Date(y, m + 1, 0));
+            } else if (jenis.value === 'semester') {
+                isi(m < 6 ? new Date(y, 0, 1) : new Date(y, 6, 1), m < 6 ? new Date(y, 5, 30) : new Date(y, 11, 31));
+            } else if (jenis.value === 'kegiatan') {
+                const opsi = kegiatan.selectedOptions[0];
+                if (opsi && opsi.dataset.mulai && opsi.dataset.selesai) {
+                    mulai.value = opsi.dataset.mulai;
+                    akhir.value = opsi.dataset.selesai;
+                }
+            }
+        }
+
+        function aturKegiatan() {
+            kegiatan.disabled = jenis.value !== 'kegiatan';
+        }
+
+        jenis.addEventListener('change', () => { aturKegiatan(); aturTanggal(); });
+        kegiatan.addEventListener('change', () => { if (jenis.value === 'kegiatan') aturTanggal(); });
+        aturKegiatan();
+    })();
+</script>
 
 @endsection

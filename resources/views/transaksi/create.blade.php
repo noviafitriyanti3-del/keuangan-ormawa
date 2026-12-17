@@ -95,6 +95,17 @@
         </div>
 
         <div class="form-group">
+            <label>Sumber / Tujuan Dana *</label>
+            <input type="text"
+                   name="sumber_atau_tujuan"
+                   class="form-control"
+                   maxlength="150"
+                   placeholder="Contoh: Sponsor PT Maju (pemasukan) atau Toko ATK (pengeluaran)"
+                   value="{{ old('sumber_atau_tujuan') }}"
+                   required>
+        </div>
+
+        <div class="form-group">
             <label>Jumlah (Rp)</label>
             <input type="number"
                    name="jumlah"

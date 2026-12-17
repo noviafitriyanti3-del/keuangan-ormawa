@@ -15,9 +15,11 @@
             </p>
         </div>
 
+        @if(auth()->user()->isBendahara())
         <a href="{{ route('kas.create') }}" class="btn">
             + Tambah Kas
         </a>
+        @endif
     </div>
 
     <table class="table">
@@ -28,7 +30,9 @@
                 <th>Saldo Awal</th>
                 <th>Keterangan</th>
                 <th>Status</th>
+                @if(auth()->user()->isBendahara())
                 <th>Aksi</th>
+                @endif
             </tr>
         </thead>
 
@@ -48,6 +52,7 @@
                             <span class="badge badge-expense">Tidak Aktif</span>
                         @endif
                     </td>
+                    @if(auth()->user()->isBendahara())
                     <td>
                         <div class="actions">
                             <a href="{{ route('kas.edit', $item->id) }}"
@@ -67,10 +72,11 @@
                             </form>
                         </div>
                     </td>
+                    @endif
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:25px;">
+                    <td colspan="{{ auth()->user()->isBendahara() ? 6 : 5 }}" style="text-align:center; padding:25px;">
                         Belum ada data kas. Silakan tambahkan kas baru.
                     </td>
                 </tr>

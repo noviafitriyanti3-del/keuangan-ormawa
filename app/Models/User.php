@@ -50,4 +50,23 @@ class User extends Authenticatable
         return $this->hasMany(Notifikasi::class, 'user_id')
             ->whereNull('dibaca_at');
     }
+
+    // =========================================
+    // PERAN PENGGUNA (dipakai di view untuk menampilkan fitur sesuai hak akses)
+    // =========================================
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isBendahara(): bool
+    {
+        return $this->role === 'bendahara';
+    }
+
+    public function isAnggota(): bool
+    {
+        return $this->role === 'anggota';
+    }
 }

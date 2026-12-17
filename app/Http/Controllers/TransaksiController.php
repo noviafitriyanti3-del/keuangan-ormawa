@@ -8,7 +8,9 @@ use App\Models\Kategori;
 use App\Models\Kegiatan;
 use App\Services\NotifikasiService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use App\Models\TransaksiLog;
 
 class TransaksiController extends Controller
 {
@@ -22,7 +24,8 @@ class TransaksiController extends Controller
             'kas',
             'kategori',
             'kegiatan',
-            'user'
+            'user',
+            'log.user'
         ]);
 
         // Pencarian transaksi
@@ -32,6 +35,7 @@ class TransaksiController extends Controller
             $query->where(function ($q) use ($search) {
 
                 $q->where('keterangan', 'like', '%' . $search . '%')
+                    ->orWhere('sumber_atau_tujuan', 'like', '%' . $search . '%')
 
                     ->orWhereHas('kategori', function ($kategori) use ($search) {
                         $kategori->where(
@@ -130,6 +134,7 @@ class TransaksiController extends Controller
             'jenis' => 'required|in:pemasukan,pengeluaran',
             'tanggal' => 'required|date',
             'jumlah' => 'required|numeric|gt:0',
+            'sumber_atau_tujuan' => 'required|string|max:150',
             'keterangan' => 'nullable|string',
             'bukti_transaksi' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ]);
@@ -153,27 +158,24 @@ class TransaksiController extends Controller
                 ->where('jenis', 'pengeluaran')
                 ->sum('jumlah');
 
-        if (
-            $validated['jenis'] === 'pengeluaran'
-            && (float) $validated['jumlah'] > $saldo
-        ) {
-            return back()->withInput()->withErrors([
-                'jumlah' => 'Saldo kas tidak mencukupi untuk transaksi ini.'
-            ]);
-        }
+        // OI-03 (DPPL): saldo tidak cukup hanya diberi peringatan, transaksi tetap disimpan.
+        $peringatanSaldo = $validated['jenis'] === 'pengeluaran'
+            && (float) $validated['jumlah'] > $saldo;
 
         // Upload bukti transaksi
         if ($request->hasFile('bukti_transaksi')) {
             $validated['bukti_transaksi'] = $request
                 ->file('bukti_transaksi')
-                ->store('bukti-transaksi', 'public');
+                ->store('bukti-transaksi', 'local'); // privat, diakses lewat route bukti
         }
 
         // Menyimpan ID pengguna yang melakukan transaksi
         $validated['user_id'] = auth()->id();
 
-        // Simpan transaksi
-        $transaksi = Transaksi::create($validated);
+        // Simpan transaksi (NFR-07: satu transaksi basis data)
+        $transaksi = DB::transaction(function () use ($validated) {
+            return Transaksi::create($validated);
+        });
 
         // =====================================
         // NOTIFIKASI OTOMATIS TRANSAKSI BARU
@@ -201,9 +203,13 @@ class TransaksiController extends Controller
             auth()->id()
         );
 
-        return redirect()
+        $alur = redirect()
             ->route('transaksi.index')
             ->with('success', 'Transaksi berhasil ditambahkan.');
+
+        return $peringatanSaldo
+            ? $alur->with('error', 'Peringatan: pengeluaran ini membuat saldo kas menjadi negatif.')
+            : $alur;
     }
 
 
@@ -260,6 +266,7 @@ class TransaksiController extends Controller
             'jenis' => 'required|in:pemasukan,pengeluaran',
             'tanggal' => 'required|date',
             'jumlah' => 'required|numeric|gt:0',
+            'sumber_atau_tujuan' => 'required|string|max:150',
             'keterangan' => 'nullable|string',
             'bukti_transaksi' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ]);
@@ -295,25 +302,18 @@ class TransaksiController extends Controller
         }
 
         // Validasi saldo
-        if (
-            $validated['jenis'] === 'pengeluaran'
-            && (float) $validated['jumlah'] > $saldoSaatIni
-        ) {
-            return back()->withInput()->withErrors([
-                'jumlah' => 'Saldo kas tidak mencukupi untuk transaksi ini.'
-            ]);
-        }
+        $peringatanSaldo = $validated['jenis'] === 'pengeluaran'
+            && (float) $validated['jumlah'] > $saldoSaatIni;
 
         // Upload bukti transaksi baru
         if ($request->hasFile('bukti_transaksi')) {
             $fileLama = $transaksi->bukti_transaksi;
 
             $fileBaru = $request->file('bukti_transaksi')
-                ->store('bukti-transaksi', 'public');
-
+                ->store('bukti-transaksi', 'local');
             $validated['bukti_transaksi'] = $fileBaru;
-
             if ($fileLama) {
+                Storage::disk('local')->delete($fileLama);
                 Storage::disk('public')->delete($fileLama);
             }
         } else {
@@ -321,7 +321,17 @@ class TransaksiController extends Controller
         }
 
         // Simpan perubahan
-        $transaksi->update($validated);
+        // OI-01: riwayat perubahan tercatat (NFR-10)
+        DB::transaction(function () use ($transaksi, $validated) {
+            TransaksiLog::create([
+                'transaksi_id' => $transaksi->id,
+                'user_id' => auth()->id(),
+                'aksi' => 'ubah',
+                'data_lama' => $transaksi->only(['kas_id', 'kategori_id', 'kegiatan_id', 'jenis', 'tanggal', 'jumlah', 'keterangan']),
+                'data_baru' => collect($validated)->except('bukti_transaksi')->all(),
+            ]);
+            $transaksi->update($validated);
+        });
 
         // =====================================
         // NOTIFIKASI OTOMATIS TRANSAKSI DIUBAH
@@ -345,9 +355,13 @@ class TransaksiController extends Controller
             auth()->id()
         );
 
-        return redirect()
+        $alur = redirect()
             ->route('transaksi.index')
             ->with('success', 'Transaksi berhasil diperbarui.');
+
+        return $peringatanSaldo
+            ? $alur->with('error', 'Peringatan: pengeluaran ini membuat saldo kas menjadi negatif.')
+            : $alur;
     }
 
 
@@ -388,16 +402,43 @@ class TransaksiController extends Controller
 
         // Hapus file bukti transaksi
         if ($transaksi->bukti_transaksi) {
-            Storage::disk('public')->delete(
-                $transaksi->bukti_transaksi
-            );
+            Storage::disk('local')->delete($transaksi->bukti_transaksi);
+            Storage::disk('public')->delete($transaksi->bukti_transaksi);
         }
 
-        // Hapus data transaksi
-        $transaksi->delete();
+        // Hapus data transaksi, riwayat tercatat (OI-01)
+        DB::transaction(function () use ($transaksi) {
+            TransaksiLog::create([
+                'transaksi_id' => $transaksi->id,
+                'user_id' => auth()->id(),
+                'aksi' => 'hapus',
+                'data_lama' => $transaksi->only(['kas_id', 'kategori_id', 'kegiatan_id', 'jenis', 'tanggal', 'jumlah', 'keterangan']),
+                'data_baru' => null,
+            ]);
+            $transaksi->delete();
+        });
 
         return redirect()
             ->route('transaksi.index')
             ->with('success', 'Transaksi berhasil dihapus.');
+    }
+
+    // =========================================
+    // BUKTI TRANSAKSI (hanya pengguna login; NFR-03, FR-17)
+    // =========================================
+
+    public function bukti(Transaksi $transaksi)
+    {
+        $path = $transaksi->bukti_transaksi;
+
+        abort_unless($path, 404);
+
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($path)) {
+                return Storage::disk($disk)->response($path);
+            }
+        }
+
+        abort(404);
     }
 }
