@@ -8,14 +8,14 @@
 
 {{-- NOTIFIKASI BERHASIL --}}
 @if(session('success'))
-    <div class="panel" style="background:#dcfce7; color:#166534;">
+    <div class="panel" style="background:var(--ok-bg); color:var(--muted);">
         {{ session('success') }}
     </div>
 @endif
 
 {{-- NOTIFIKASI ERROR --}}
 @if($errors->any())
-    <div class="panel" style="background:#fee2e2; color:#991b1b;">
+    <div class="panel" style="background:var(--bad-bg); color:var(--danger);">
         <strong>Terjadi kesalahan:</strong>
         <ul>
             @foreach($errors->all() as $error)
@@ -31,6 +31,8 @@
     <h3>Filter Laporan</h3>
 
     <form action="{{ route('laporan.index') }}" method="GET">
+
+        <div class="filter-grid">
 
         <div class="form-group">
             <label>Tanggal Mulai</label>
@@ -97,6 +99,8 @@
             </select>
         </div>
 
+        </div>
+
         <button type="submit" class="btn">
             Tampilkan Laporan
         </button>
@@ -159,44 +163,44 @@
 
     {{-- SALDO AWAL --}}
     <div class="panel">
-        <p style="color:#5C4A4D;">
+        <p style="color:var(--muted);">
             Saldo Awal
         </p>
 
-        <h2 style="color:#7A1626;">
+        <h2 style="color:var(--heading);">
             Rp{{ number_format($saldoAwal, 0, ',', '.') }}
         </h2>
     </div>
 
     {{-- PEMASUKAN --}}
-    <div class="panel">
-        <p style="color:#5C4A4D;">
+    <div class="panel kartu-masuk">
+        <p style="color:var(--muted); margin-bottom:6px;">
             Total Pemasukan
         </p>
 
-        <h2 style="color:#15803D;">
+        <h2 class="nominal masuk besar">
             Rp{{ number_format($totalPemasukan, 0, ',', '.') }}
         </h2>
     </div>
 
     {{-- PENGELUARAN --}}
-    <div class="panel">
-        <p style="color:#5C4A4D;">
+    <div class="panel kartu-keluar">
+        <p style="color:var(--muted); margin-bottom:6px;">
             Total Pengeluaran
         </p>
 
-        <h2 style="color:#C0171F;">
+        <h2 class="nominal keluar besar">
             Rp{{ number_format($totalPengeluaran, 0, ',', '.') }}
         </h2>
     </div>
 
     {{-- SALDO AKHIR --}}
     <div class="panel">
-        <p style="color:#5C4A4D;">
+        <p style="color:var(--muted);">
             Saldo Akhir
         </p>
 
-        <h2 style="color:#7A1626;">
+        <h2 style="color:var(--heading);">
             Rp{{ number_format($saldoAkhir, 0, ',', '.') }}
         </h2>
     </div>
@@ -209,7 +213,7 @@
 
     <h3>Rincian Transaksi</h3>
 
-    <p style="color:#5C4A4D; margin-bottom:20px;">
+    <p style="color:var(--muted); margin-bottom:20px;">
         Periode:
 
         {{ date('d-m-Y', strtotime($tanggalMulai)) }}
@@ -276,7 +280,7 @@
                         </td>
 
                         <td>
-                            Rp{{ number_format((float)$item->jumlah, 0, ',', '.') }}
+                            <span class="nominal {{ $item->jenis == 'pemasukan' ? 'masuk' : 'keluar' }}">Rp{{ number_format((float)$item->jumlah, 0, ',', '.') }}</span>
                         </td>
 
                     </tr>

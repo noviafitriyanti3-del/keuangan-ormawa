@@ -6,357 +6,36 @@
 
 @section('content')
 
-<style>
-    .transaction-page {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
-    }
+<div class="panel">
 
-    .transaction-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .transaction-header h3 {
-        margin: 0 0 6px;
-        color: #171717;
-        font-size: 19px;
-        font-weight: 650;
-    }
-
-    .transaction-header p {
-        color: #737373;
-        font-size: 13px;
-        margin: 0;
-    }
-
-    .transaction-primary {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        padding: 10px 16px;
-        border-radius: 9px;
-        background: #7A1626;
-        color: white;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        border: none;
-        cursor: pointer;
-        transition: background .2s;
-    }
-
-    .transaction-primary:hover {
-        background: #4A1118;
-        color: white;
-    }
-
-    .transaction-filter {
-        background: #fafafa;
-        border: 1px solid #e5e5e5;
-        border-radius: 14px;
-        padding: 20px;
-    }
-
-    .transaction-filter h4 {
-        margin: 0 0 17px;
-        color: #171717;
-        font-size: 14px;
-        font-weight: 650;
-    }
-
-    .filter-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 15px;
-    }
-
-    .filter-field label {
-        display: block;
-        color: #525252;
-        font-size: 12px;
-        font-weight: 550;
-        margin-bottom: 7px;
-    }
-
-    .filter-field input,
-    .filter-field select {
-        width: 100%;
-        min-height: 40px;
-        padding: 9px 11px;
-        background: white;
-        color: #171717;
-        border: 1px solid #e5e5e5;
-        border-radius: 8px;
-        font-size: 12px;
-        outline: none;
-    }
-
-    .filter-field input:focus,
-    .filter-field select:focus {
-        border-color: #7A1626;
-        box-shadow: 0 0 0 3px rgba(122,22,38,.08);
-    }
-
-    .filter-actions {
-        display: flex;
-        gap: 9px;
-        flex-wrap: wrap;
-        margin-top: 17px;
-    }
-
-    .filter-reset {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 10px 15px;
-        background: white;
-        border: 1px solid #e5e5e5;
-        color: #525252;
-        border-radius: 9px;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 550;
-    }
-
-    .filter-reset:hover {
-        background: #f5f5f5;
-        color: #171717;
-    }
-
-    .transaction-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        color: #737373;
-        font-size: 12px;
-    }
-
-    .transaction-info strong {
-        color: #171717;
-        font-weight: 650;
-    }
-
-    .transaction-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        border: 1px solid #e5e5e5;
-        border-radius: 11px;
-    }
-
-    .transaction-table {
-        width: 100%;
-        min-width: 1050px;
-        border-collapse: collapse;
-        white-space: nowrap;
-    }
-
-    .transaction-table th {
-        padding: 13px 14px;
-        background: #fafafa;
-        color: #737373;
-        font-size: 10px;
-        font-weight: 650;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: .45px;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    .transaction-table td {
-        padding: 14px;
-        color: #525252;
-        font-size: 12px;
-        border-bottom: 1px solid #eeeeee;
-        vertical-align: middle;
-    }
-
-    .transaction-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .transaction-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    .transaction-table .amount {
-        color: #171717;
-        font-weight: 650;
-    }
-
-    .transaction-table .description {
-        color: #171717;
-        font-weight: 550;
-    }
-
-    .transaction-badge {
-        display: inline-flex;
-        padding: 5px 9px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 650;
-    }
-
-    .transaction-badge.income {
-        color: #166534;
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-    }
-
-    .transaction-badge.expense {
-        color: #7A1626;
-        background: #fff1f2;
-        border: 1px solid #fecdd3;
-    }
-
-    .transaction-proof {
-        color: #7A1626;
-        font-size: 11px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .transaction-proof:hover {
-        text-decoration: underline;
-    }
-
-    .transaction-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .transaction-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 6px 9px;
-        border-radius: 7px;
-        font-size: 10px;
-        font-weight: 600;
-        text-decoration: none;
-        border: 1px solid transparent;
-        cursor: pointer;
-    }
-
-    .action-detail {
-        background: #f5f5f5;
-        color: #404040;
-        border-color: #e5e5e5;
-    }
-
-    .action-edit {
-        background: #fffbeb;
-        color: #92400e;
-        border-color: #fde68a;
-    }
-
-    .action-delete {
-        background: #fff1f2;
-        color: #9f1239;
-        border-color: #fecdd3;
-    }
-
-    .transaction-actions form {
-        margin: 0;
-    }
-
-    .transaction-empty {
-        text-align: center;
-        padding: 35px 15px !important;
-        color: #737373 !important;
-    }
-
-    .transaction-alert {
-        padding: 12px 15px;
-        border-radius: 9px;
-        font-size: 12px;
-        margin-bottom: 0;
-    }
-
-    .transaction-alert.success {
-        background: #f0fdf4;
-        color: #166534;
-        border: 1px solid #bbf7d0;
-    }
-
-    .transaction-alert.error {
-        background: #fff1f2;
-        color: #9f1239;
-        border: 1px solid #fecdd3;
-    }
-
-    .transaction-pagination {
-        margin-top: 18px;
-    }
-
-    @media (max-width: 850px) {
-        .filter-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 520px) {
-        .filter-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .transaction-filter {
-            padding: 16px;
-        }
-
-        .transaction-header h3 {
-            font-size: 17px;
-        }
-
-        .transaction-primary {
-            width: 100%;
-        }
-
-        .transaction-info {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-    }
-</style>
-
-<div class="panel transaction-page">
-
-    {{-- HEADER --}}
-    <div class="transaction-header">
+    {{-- HEADER HALAMAN --}}
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
         <div>
             <h3>Daftar Transaksi Keuangan</h3>
-            <p>
+            <p style="color:var(--muted); font-size:13px;">
                 Catat dan pantau seluruh pemasukan serta pengeluaran organisasi.
             </p>
         </div>
 
         @if(auth()->user()->role === 'bendahara')
-            <a href="{{ route('transaksi.create') }}" class="transaction-primary">
-                <span>+</span> Tambah Transaksi
+            <a href="{{ route('transaksi.create') }}" class="btn">
+                + Tambah Transaksi
             </a>
         @endif
     </div>
 
     {{-- NOTIFIKASI SUKSES --}}
     @if(session('success'))
-        <div class="transaction-alert success">
+        <div style="background:var(--ok-bg); color:var(--muted); padding:12px 15px; border-radius:8px; margin-bottom:15px;">
             {{ session('success') }}
         </div>
     @endif
 
     {{-- NOTIFIKASI VALIDASI --}}
     @if($errors->any())
-        <div class="transaction-alert error">
+        <div style="background:var(--bad-bg); color:var(--danger); padding:12px 15px; border-radius:8px; margin-bottom:15px;">
             <strong>Terjadi kesalahan:</strong>
-            <ul style="margin:8px 0 0 18px;">
+            <ul style="margin:8px 0 0 20px;">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -365,32 +44,48 @@
     @endif
 
     {{-- FILTER DAN PENCARIAN --}}
-    <div class="transaction-filter">
+    <div style="background:var(--background); padding:20px; border-radius:14px; margin-bottom:20px;">
 
-        <h4>Filter dan Pencarian Transaksi</h4>
+        <h4 style="margin-bottom:15px; color:var(--heading);">
+            Filter dan Pencarian Transaksi
+        </h4>
 
         <form action="{{ route('transaksi.index') }}" method="GET">
 
-            <div class="filter-grid">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px;">
 
-                <div class="filter-field">
-                    <label>Kata Kunci</label>
+                {{-- PENCARIAN --}}
+                <div>
+                    <label style="display:block; margin-bottom:6px; font-size:13px;">
+                        Kata Kunci
+                    </label>
+
                     <input
                         type="text"
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari keterangan atau kategori..."
+                        class="form-control"
                     >
                 </div>
 
-                <div class="filter-field">
-                    <label>Jenis Transaksi</label>
-                    <select name="jenis">
+                {{-- JENIS TRANSAKSI --}}
+                <div>
+                    <label style="display:block; margin-bottom:6px; font-size:13px;">
+                        Jenis Transaksi
+                    </label>
+
+                    <select
+                        name="jenis"
+                        class="form-control"
+                    >
                         <option value="">Semua Jenis</option>
+
                         <option value="pemasukan"
                             {{ request('jenis') == 'pemasukan' ? 'selected' : '' }}>
                             Pemasukan
                         </option>
+
                         <option value="pengeluaran"
                             {{ request('jenis') == 'pengeluaran' ? 'selected' : '' }}>
                             Pengeluaran
@@ -398,9 +93,16 @@
                     </select>
                 </div>
 
-                <div class="filter-field">
-                    <label>Kategori</label>
-                    <select name="kategori_id">
+                {{-- KATEGORI --}}
+                <div>
+                    <label style="display:block; margin-bottom:6px; font-size:13px;">
+                        Kategori
+                    </label>
+
+                    <select
+                        name="kategori_id"
+                        class="form-control"
+                    >
                         <option value="">Semua Kategori</option>
 
                         @foreach($kategoris as $kategori)
@@ -414,56 +116,67 @@
                     </select>
                 </div>
 
-                <div class="filter-field">
-                    <label>Tanggal Mulai</label>
+                {{-- TANGGAL MULAI --}}
+                <div>
+                    <label style="display:block; margin-bottom:6px; font-size:13px;">
+                        Tanggal Mulai
+                    </label>
+
                     <input
                         type="date"
                         name="tanggal_mulai"
                         value="{{ request('tanggal_mulai') }}"
+                        class="form-control"
                     >
                 </div>
 
-                <div class="filter-field">
-                    <label>Tanggal Selesai</label>
+                {{-- TANGGAL SELESAI --}}
+                <div>
+                    <label style="display:block; margin-bottom:6px; font-size:13px;">
+                        Tanggal Selesai
+                    </label>
+
                     <input
                         type="date"
                         name="tanggal_selesai"
                         value="{{ request('tanggal_selesai') }}"
+                        class="form-control"
                     >
                 </div>
 
             </div>
 
-            <div class="filter-actions">
-                <button type="submit" class="transaction-primary">
+            {{-- TOMBOL FILTER --}}
+            <div style="display:flex; gap:10px; margin-top:15px; flex-wrap:wrap;">
+
+                <button type="submit" class="btn">
                     Cari Transaksi
                 </button>
 
-                <a href="{{ route('transaksi.index') }}" class="filter-reset">
+                <a href="{{ route('transaksi.index') }}"
+                   class="btn btn-secondary">
                     Reset Filter
                 </a>
+
             </div>
 
         </form>
     </div>
 
     {{-- INFORMASI HASIL --}}
-    <div class="transaction-info">
-        <span>
-            Menampilkan <strong>{{ $transaksis->count() }}</strong>
-            transaksi pada halaman ini
-        </span>
+    <div style="margin-bottom:15px; color:var(--muted); font-size:13px;">
+        Menampilkan
+        <strong>{{ $transaksis->count() }}</strong>
+        transaksi pada halaman ini.
 
-        <span>
-            Total hasil pencarian:
-            <strong>{{ $transaksis->total() }}</strong> transaksi
-        </span>
+        Total hasil pencarian:
+        <strong>{{ $transaksis->total() }}</strong> transaksi.
     </div>
 
     {{-- TABEL TRANSAKSI --}}
-    <div class="transaction-table-wrapper">
+    <div style="overflow-x:auto;">
 
-        <table class="transaction-table">
+        <table class="table">
 
             <thead>
                 <tr>
@@ -497,7 +210,7 @@
                             {{ $item->sumber_atau_tujuan ?? '-' }}
                         </td>
 
-                        <td class="description">
+                        <td>
                             {{ $item->keterangan ?? '-' }}
                         </td>
 
@@ -511,28 +224,24 @@
 
                         <td>
                             @if($item->jenis == 'pemasukan')
-                                <span class="transaction-badge income">
+                                <span class="badge badge-income">
                                     Pemasukan
                                 </span>
                             @else
-                                <span class="transaction-badge expense">
+                                <span class="badge badge-expense">
                                     Pengeluaran
                                 </span>
                             @endif
                         </td>
 
-                        <td class="amount">
-                            Rp{{ number_format((float) $item->jumlah, 0, ',', '.') }}
+                        <td>
+                            <span class="nominal {{ $item->jenis == 'pemasukan' ? 'masuk' : 'keluar' }}">{{ $item->jenis == 'pemasukan' ? '+' : '-' }}Rp{{ number_format((float) $item->jumlah, 0, ',', '.') }}</span>
                         </td>
 
                         <td>
                             @if($item->bukti_transaksi)
-                                <a
-                                    href="{{ asset('storage/' . $item->bukti_transaksi) }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="transaction-proof"
-                                >
+                                <a href="{{ asset('storage/' . $item->bukti_transaksi) }}"
+                                   target="_blank">
                                     Lihat Bukti
                                 </a>
                             @else
@@ -541,23 +250,19 @@
                         </td>
 
                         <td>
-                            <div class="transaction-actions">
+                            <div class="actions">
 
-                                {{-- DETAIL --}}
-                                <a
-                                    href="{{ route('transaksi.show', $item->id) }}"
-                                    class="transaction-action action-detail"
-                                >
+                                {{-- DETAIL TRANSAKSI --}}
+                                <a href="{{ route('transaksi.show', $item->id) }}"
+                                   class="btn">
                                     Detail
                                 </a>
 
-                                {{-- EDIT DAN HAPUS BENDAHARA --}}
+                                {{-- EDIT DAN HAPUS KHUSUS BENDAHARA --}}
                                 @if(auth()->user()->role === 'bendahara')
 
-                                    <a
-                                        href="{{ route('transaksi.edit', $item->id) }}"
-                                        class="transaction-action action-edit"
-                                    >
+                                    <a href="{{ route('transaksi.edit', $item->id) }}"
+                                       class="btn btn-warning">
                                         Edit
                                     </a>
 
@@ -569,10 +274,7 @@
                                         @csrf
                                         @method('DELETE')
 
-                                        <button
-                                            type="submit"
-                                            class="transaction-action action-delete"
-                                        >
+                                        <button type="submit" class="btn btn-danger">
                                             Hapus
                                         </button>
                                     </form>
@@ -586,7 +288,7 @@
                 @empty
 
                     <tr>
-                        <td colspan="10" class="transaction-empty">
+                        <td colspan="9" style="text-align:center; padding:25px;">
                             Tidak ada transaksi yang sesuai dengan pencarian.
                         </td>
                     </tr>
@@ -600,7 +302,7 @@
     </div>
 
     {{-- PAGINATION --}}
-    <div class="transaction-pagination">
+    <div style="margin-top:20px;">
         {{ $transaksis->withQueryString()->links() }}
     </div>
 

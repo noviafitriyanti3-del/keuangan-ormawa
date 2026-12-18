@@ -20,22 +20,22 @@
     }
 
     .notif-card {
-        background: #fff;
+        background: var(--surface-2);
         padding: 20px;
         border-radius: 12px;
-        border: 1px solid #E7DED6;
+        border: 1px solid var(--border);
     }
 
     .notif-card h4 {
         margin: 0 0 8px;
         font-size: 14px;
-        color: #5C4A4D;
+        color: var(--muted);
     }
 
     .notif-card .number {
         font-size: 26px;
-        font-weight: 700;
-        color: #7A1626;
+        font-weight: 800;
+        color: var(--heading);
     }
 
     .notif-header {
@@ -54,9 +54,9 @@
     }
 
     .notif-item {
-        background: #fff;
-        border: 1px solid #E7DED6;
-        border-left: 5px solid #D4B896;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-left: 5px solid var(--border);
         border-radius: 10px;
         padding: 18px;
         display: flex;
@@ -66,7 +66,7 @@
     }
 
     .notif-item.unread {
-        background: #FBF1F1;
+        background: var(--surface-2);
         border-left-color: #7A1626;
     }
 
@@ -76,19 +76,19 @@
 
     .notif-content h4 {
         margin: 0 0 8px;
-        color: #1F1416;
+        color: var(--heading);
         font-size: 16px;
     }
 
     .notif-content p {
         margin: 0 0 10px;
-        color: #5C4A4D;
+        color: var(--muted);
         line-height: 1.6;
     }
 
     .notif-date {
         font-size: 12px;
-        color: #817174;
+        color: var(--muted);
     }
 
     .notif-badge {
@@ -96,38 +96,38 @@
         padding: 5px 10px;
         border-radius: 20px;
         font-size: 11px;
-        font-weight: 600;
+        font-weight: 700;
         margin-bottom: 10px;
     }
 
     .badge-unread {
-        background: #FCE7E7;
-        color: #A31525;
+        background: var(--surface-2);
+        color: var(--danger);
     }
 
     .badge-read {
-        background: #DCFCE7;
-        color: #15803D;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .badge-success {
-        background: #DCFCE7;
-        color: #15803D;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .badge-warning {
-        background: #FEF3C7;
-        color: #92400E;
+        background: var(--surface-2);
+        color: var(--heading);
     }
 
     .badge-danger {
-        background: #FEE2E2;
-        color: #B91C1C;
+        background: var(--bad-bg);
+        color: var(--danger);
     }
 
     .badge-info {
-        background: #DBEAFE;
-        color: #1D4ED8;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .notif-actions {
@@ -142,7 +142,7 @@
         border-radius: 7px;
         padding: 9px 12px;
         font-size: 12px;
-        font-weight: 600;
+        font-weight: 700;
         cursor: pointer;
         text-align: center;
         text-decoration: none;
@@ -154,8 +154,8 @@
     }
 
     .btn-delete {
-        background: #FEE2E2;
-        color: #B91C1C;
+        background: var(--bad-bg);
+        color: var(--danger);
     }
 
     .btn-all-read {
@@ -165,22 +165,22 @@
         border-radius: 8px;
         padding: 10px 15px;
         cursor: pointer;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .notif-empty {
-        background: #fff;
+        background: var(--surface-2);
         padding: 45px 20px;
         text-align: center;
-        border: 1px solid #E7DED6;
+        border: 1px solid var(--border);
         border-radius: 12px;
-        color: #817174;
+        color: var(--muted);
     }
 
     .notif-alert {
         padding: 12px 15px;
-        background: #DCFCE7;
-        color: #166534;
+        background: var(--ok-bg);
+        color: var(--muted);
         border-radius: 8px;
     }
 
@@ -240,10 +240,10 @@
 
         <div class="notif-header">
             <div>
-                <h3 style="margin:0; color:#1F1416;">
+                <h3 style="margin:0; color:var(--heading);">
                     Daftar Notifikasi
                 </h3>
-                <p style="margin:5px 0 0; color:#817174; font-size:13px;">
+                <p style="margin:5px 0 0; color:var(--muted); font-size:13px;">
                     Informasi aktivitas dan transaksi organisasi.
                 </p>
             </div>
@@ -315,7 +315,7 @@
                             @if($notifikasi->link)
                                 <div style="margin-top:10px;">
                                     <a href="{{ url($notifikasi->link) }}"
-                                       style="color:#7A1626; font-size:13px; font-weight:600;">
+                                       style="color:var(--heading); font-size:13px; font-weight:700;">
                                         Lihat Detail
                                     </a>
                                 </div>
@@ -376,7 +376,7 @@
                     &#128276;
                 </div>
 
-                <h3 style="margin:0 0 8px; color:#1F1416;">
+                <h3 style="margin:0 0 8px; color:var(--heading);">
                     Belum Ada Notifikasi
                 </h3>
 

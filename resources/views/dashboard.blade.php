@@ -1,526 +1,249 @@
-
 @extends('layouts.keuangan')
 
 @section('title', 'Dashboard')
-@section('page-title', 'Dashboard')
+@section('tanpa-judul', '1')
 
 @section('content')
+@php
+    $rp = fn ($n) => ($n < 0 ? '-' : '') . 'Rp' . number_format(abs((float) $n), 0, ',', '.');
+    $bendahara = auth()->user()->isBendahara();
+@endphp
 
 <style>
-    .dashboard-welcome {
-        background: #7A1626;
-        color: #fff;
-        padding: 28px 30px;
-        border-radius: 18px;
-        margin-bottom: 24px;
-    }
+    .dash { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.1fr); gap: 16px; }
+    .saldo { grid-column: span 2; }
+    .wallet { grid-column: 3; grid-row: 1 / span 2; background: linear-gradient(180deg, rgba(166,38,58,.85) 0%, rgba(122,22,38,.30) 42%, var(--surface) 78%); animation-delay: .08s; }
+    .promo { animation-delay: .16s; } .bulanan { animation-delay: .24s; } .riwayat { grid-column: 1 / -1; animation-delay: .32s; }
+    :root[data-theme="light"] .wallet { background: linear-gradient(180deg, rgba(122,22,38,.92) 0%, rgba(122,22,38,.75) 30%, var(--surface) 62%); }
+    .wallet > .head:first-child h3, .wallet > .head:first-child .link { color: #FAF7F5; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+    .head h3 { margin: 0; }
+    .big { font-size: 30px; line-height: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .naik-turun { font-size: 12px; margin-left: 8px; }
+    .tabs { display: flex; gap: 4px; padding: 3px; border-radius: 14px; background: var(--field); }
+    .tabs button { border: 0; background: none; color: var(--muted); font-size: 12px; padding: 5px 10px; border-radius: 11px; cursor: pointer; transition: .2s; }
+    .tabs button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); }
+    .grafik { position: relative; height: 190px; margin-top: 8px; }
+    .grafik svg { width: 100%; height: 100%; overflow: visible; }
+    .grafik .garis { fill: none; stroke: var(--link); stroke-width: 2; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
+    .grafik.gambar svg { animation: buka 1s ease-out; }
+    @keyframes buka { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2% 0 0); } }
+    .titik { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px var(--link), 0 0 0 6px rgba(212,184,150,.3); pointer-events: none; }
+    .tip { box-shadow: 0 6px 18px rgba(0,0,0,.22); position: absolute; transform: translate(-50%, calc(-100% - 12px)); padding: 6px 12px; border-radius: 12px; background: #FAF7F5; color: #1F1416; font-size: 12px; white-space: nowrap; pointer-events: none; transition: left .1s, top .1s; }
+    .tip b { display: block; font-size: 13px; }
+    .sumbu { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
 
-    .dashboard-welcome h2 {
-        color: #fff;
-        font-size: 23px;
-        font-weight: 650;
-        margin: 0 0 8px;
-        letter-spacing: -0.5px;
-    }
+    .tumpuk { position: relative; height: 210px; margin-top: 14px; }
+    .atm { position: absolute; left: 0; right: 0; height: 150px; padding: 14px 16px; border: 1px solid rgba(212,184,150,.25); border-radius: 18px; background: linear-gradient(135deg, rgba(74,26,34,.92), rgba(20,7,9,.90)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 8px 20px rgba(0,0,0,.25); color: #FAF7F5; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: top .4s cubic-bezier(.2,.8,.2,1), transform .4s cubic-bezier(.2,.8,.2,1); }
+    .atm .atas { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .atm .nilai { font-size: 26px; line-height: 32px; font-variant-numeric: tabular-nums; }
+    .chip { width: 32px; height: 24px; border-radius: 6px; background: linear-gradient(135deg, #F0DCC0, #A98A64); align-self: flex-end; }
+    .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 20px; }
+    .dua .btn:only-child { grid-column: 1 / -1; }
+    .trx { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); margin-top: 8px; color: var(--text); text-decoration: none; transition: transform .2s, background .2s; }
+    .trx:hover { transform: translateX(4px); background: var(--field); }
+    .trx-nilai { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
+    .trx-jenis { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border-radius: 10px; }
+    .trx-jenis.masuk { color: var(--masuk); background: var(--masuk-bg); }
+    .trx-jenis.keluar { color: var(--keluar); background: var(--keluar-bg); }
+    .trx div { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .trx small { display: block; color: var(--muted); }
+    .link { color: var(--link); font-size: 13px; text-decoration: none; }
 
-    .dashboard-welcome p {
-        color: rgba(255,255,255,.82);
-        font-size: 13px;
-        margin: 0;
-        line-height: 1.6;
-    }
+    .promo { color: #FAF7F5; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: linear-gradient(150deg, rgba(176,72,90,.92), rgba(122,22,38,.90) 45%, rgba(42,11,16,.88)); }
+    .promo::after { content: ''; position: absolute; width: 190px; height: 190px; right: -60px; bottom: 20px; border-radius: 50%; border: 34px solid rgba(212,184,150,.35); animation: apung 6s ease-in-out infinite; pointer-events: none; }
+    @keyframes apung { 50% { transform: translate(-10px,-16px); } }
+    .promo > * { position: relative; z-index: 1; }
+    .promo h2 { font-size: 22px; line-height: 28px; font-weight: 700; margin-bottom: 8px; }
+    .orang { display: flex; margin-top: 14px; } .orang .avatar { margin-right: -8px; width: 32px; height: 32px; border: 2px solid var(--primary); }
+    .promo .btn { background: #FAF7F5; color: var(--primary-dark); }
 
-    .dashboard-summary {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
-        margin-bottom: 22px;
-    }
+    .batang { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; height: 190px; margin-top: 12px; }
+    .kolom { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); min-width: 0; }
+    .kolom i { width: 100%; height: 0; border-radius: 8px 8px 4px 4px; border-top: 3px solid var(--primary); background: linear-gradient(180deg, rgba(166,38,58,.55), rgba(122,22,38,.08)); transition: height .8s cubic-bezier(.2,.8,.2,1); }
+    .kolom.kini i { border-color: var(--link); background: linear-gradient(180deg, rgba(212,184,150,.75), rgba(212,184,150,.08)); }
 
-    .summary-card {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 16px;
-        padding: 22px;
-        min-width: 0;
-        transition: border-color .2s, transform .2s;
-    }
-
-    .summary-card:hover {
-        border-color: #d4b896;
-        transform: translateY(-2px);
-    }
-
-    .summary-label {
-        color: #737373;
-        font-size: 13px;
-        font-weight: 500;
-        margin: 0 0 13px;
-    }
-
-    .summary-value {
-        color: #171717;
-        font-size: clamp(19px, 2vw, 25px);
-        font-weight: 700;
-        letter-spacing: -0.7px;
-        margin: 0;
-        overflow-wrap: anywhere;
-    }
-
-    .summary-value.income {
-        color: #15803d;
-    }
-
-    .summary-value.expense {
-        color: #7A1626;
-    }
-
-    .dashboard-section {
-        background: #fff;
-        border: 1px solid #e5e5e5;
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 22px;
-    }
-
-    .section-heading {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 22px;
-    }
-
-    .section-heading h3 {
-        color: #171717;
-        font-size: 16px;
-        font-weight: 650;
-        margin: 0;
-        letter-spacing: -0.2px;
-    }
-
-    .section-caption {
-        color: #737373;
-        font-size: 12px;
-        margin: 5px 0 0;
-    }
-
-    .chart-wrapper {
-        position: relative;
-        height: 320px;
-        width: 100%;
-    }
-
-    .dashboard-table {
-        width: 100%;
-        border-collapse: collapse;
-        white-space: nowrap;
-    }
-
-    .dashboard-table th {
-        background: #fafafa;
-        color: #737373;
-        font-size: 11px;
-        font-weight: 650;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        padding: 13px 15px;
-        text-align: left;
-        border-top: 1px solid #e5e5e5;
-        border-bottom: 1px solid #e5e5e5;
-    }
-
-    .dashboard-table td {
-        color: #404040;
-        font-size: 13px;
-        padding: 15px;
-        border-bottom: 1px solid #eeeeee;
-    }
-
-    .dashboard-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .dashboard-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    .transaction-description {
-        color: #171717;
-        font-weight: 550;
-    }
-
-    .transaction-amount {
-        color: #171717;
-        font-weight: 650;
-    }
-
-    .transaction-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 10px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .transaction-badge.income {
-        color: #166534;
-        background: #f0fdf4;
-        border: 1px solid #bbf7d0;
-    }
-
-    .transaction-badge.expense {
-        color: #7A1626;
-        background: #fff1f2;
-        border: 1px solid #fecdd3;
-    }
-
-    .dashboard-empty {
-        text-align: center;
-        color: #737373;
-        padding: 35px 15px !important;
-    }
-
-    .dashboard-footer {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 18px;
-    }
-
-    .dashboard-link {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        background: #7A1626;
-        color: #fff;
-        padding: 10px 16px;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: background .2s;
-    }
-
-    .dashboard-link:hover {
-        background: #4A1118;
-        color: #fff;
-    }
-
-    @media (max-width: 768px) {
-        .dashboard-summary {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .dashboard-welcome {
-            padding: 23px;
-        }
-
-        .dashboard-section {
-            padding: 18px;
-        }
-
-        .chart-wrapper {
-            height: 270px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .dashboard-summary {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .summary-card {
-            padding: 18px;
-        }
-
-        .dashboard-welcome h2 {
-            font-size: 20px;
-        }
-
-        .section-heading h3 {
-            font-size: 15px;
-        }
-
-        .chart-wrapper {
-            height: 240px;
-        }
-
-        .dashboard-table th,
-        .dashboard-table td {
-            padding: 12px;
-        }
-    }
+    @media (max-width: 1100px) { .dash { grid-template-columns: 1fr 1fr; } .wallet { grid-column: 1 / -1; grid-row: auto; } }
+    @media (max-width: 639px) { .dash { grid-template-columns: minmax(0,1fr); } .saldo { grid-column: auto; } }
 </style>
 
-{{-- Sambutan --}}
-<div class="dashboard-welcome">
-    <h2>Selamat Datang, {{ auth()->user()->name }}!</h2>
-    <p>
-        Selamat datang di Sistem Informasi Pengelolaan Keuangan Organisasi Mahasiswa.
-    </p>
-</div>
+<div class="dash">
 
-{{-- Ringkasan Keuangan --}}
-<div class="dashboard-summary">
-
-    <div class="summary-card">
-        <p class="summary-label">Total Saldo Kas</p>
-        <h2 class="summary-value">
-            Rp{{ number_format((float) $totalSaldoKas, 0, ',', '.') }}
-        </h2>
-    </div>
-
-    <div class="summary-card">
-        <p class="summary-label">Pemasukan {{ $namaBulan }}</p>
-        <h2 class="summary-value income">
-            Rp{{ number_format((float) $pemasukanBulanIni, 0, ',', '.') }}
-        </h2>
-    </div>
-
-    <div class="summary-card">
-        <p class="summary-label">Pengeluaran {{ $namaBulan }}</p>
-        <h2 class="summary-value expense">
-            Rp{{ number_format((float) $pengeluaranBulanIni, 0, ',', '.') }}
-        </h2>
-    </div>
-
-</div>
-
-{{-- Grafik Keuangan --}}
-<div class="dashboard-section">
-
-    <div class="section-heading">
-        <div>
-            <h3>Grafik Keuangan</h3>
-            <p class="section-caption">
-                Perbandingan pemasukan dan pengeluaran setiap bulan
-            </p>
+    <section class="panel saldo">
+        <div class="head">
+            <div>
+                <h3>Total Saldo</h3>
+                <span class="big" data-hitung="{{ (float) $totalSaldoKas }}">{{ $rp($totalSaldoKas) }}</span>
+                @if($perubahan !== null)
+                    <span class="naik-turun" style="color:var({{ $perubahan >= 0 ? '--success' : '--danger' }});">{{ $perubahan >= 0 ? '↑' : '↓' }} {{ number_format(abs($perubahan), 1, ',', '.') }}% dari bulan lalu</span>
+                @endif
+            </div>
+            <div class="tabs" role="group" aria-label="Rentang grafik">
+                <button type="button" data-bulan="12" aria-pressed="false">1 tahun</button>
+                <button type="button" data-bulan="6" aria-pressed="true">6 bulan</button>
+                <button type="button" data-bulan="3" aria-pressed="false">3 bulan</button>
+                <button type="button" data-bulan="1" aria-pressed="false">1 bulan</button>
+            </div>
         </div>
-    </div>
+        <div class="grafik" id="grafik">
+            <svg id="grafikBulanan" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Grafik saldo harian">
+                <defs><linearGradient id="isi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C13A50" stop-opacity=".75"/><stop offset="1" stop-color="#7A1626" stop-opacity="0"/></linearGradient></defs>
+                <path class="area" fill="url(#isi)"/><path class="garis" pathLength="1"/>
+            </svg>
+            <span class="titik"></span><span class="tip"></span>
+        </div>
+        <div class="sumbu" id="sumbu"></div>
+    </section>
 
-    <div class="chart-wrapper">
-        <canvas
-            id="grafikBulanan"
-            role="img"
-            aria-label="Grafik pemasukan dan pengeluaran per bulan">
-        </canvas>
-    </div>
+    <section class="panel wallet">
+        <div class="head">
+            <h3>Kas Saya</h3>
+            @if($bendahara)<a href="{{ route('kas.create') }}" class="link">+ Tambah kas</a>@endif
+        </div>
+        @if($daftarKas->isEmpty())
+            <p class="text-muted mt-3">Belum ada kas.</p>
+        @else
+            <div class="tumpuk" style="height:{{ 154 + min($daftarKas->count() - 1, 2) * 30 }}px;">
+                @foreach($daftarKas as $kas)
+                    <button type="button" class="atm">
+                        <span class="atas"><span>{{ $kas->nama_kas }}</span><span>{{ $rp($kas->saldo) }}</span></span>
+                        <span class="chip"></span>
+                        <span><small style="opacity:.7;">Saldo</small><br><span class="nilai">{{ $rp($kas->saldo) }}</span></span>
+                    </button>
+                @endforeach
+            </div>
+        @endif
+        <div class="dua">
+            @if($bendahara)
+                <a href="{{ route('transaksi.create') }}" class="btn btn-secondary">↘ Catat</a>
+                <a href="{{ route('laporan.index') }}" class="btn btn-warning">↗ Laporan</a>
+            @else
+                <a href="{{ route('laporan.index') }}" class="btn btn-warning">↗ Lihat Laporan</a>
+            @endif
+        </div>
+        <div class="head"><h3>Transaksi Terbaru</h3><a href="{{ route('transaksi.index') }}" class="link">Lihat semua</a></div>
+        @forelse($transaksiTerbaru as $item)
+            <a href="{{ route('transaksi.show', $item->id) }}" class="trx">
+                <div>{{ $item->keterangan ?: ($item->kategori->nama_kategori ?? '-') }}<small>{{ $item->tanggal->format('d-m-Y') }}</small></div>
+                <span class="trx-nilai">
+                    <strong class="nominal {{ $item->jenis === 'pemasukan' ? 'masuk' : 'keluar' }}">{{ $item->jenis === 'pemasukan' ? '+' : '-' }}{{ $rp($item->jumlah) }}</strong>
+                    <em class="trx-jenis {{ $item->jenis === 'pemasukan' ? 'masuk' : 'keluar' }}">{{ $item->jenis === 'pemasukan' ? 'Uang Masuk' : 'Uang Keluar' }}</em>
+                </span>
+            </a>
+        @empty
+            <p class="text-muted mt-3">Belum ada data transaksi.</p>
+        @endforelse
+    </section>
+
+    <section class="panel promo">
+        <div>
+            <h2>Keuangan transparan untuk semua pengurus</h2>
+            <p>{{ $anggotaAktif->count() }} pengguna aktif memantau kas yang sama.</p>
+            <div class="orang">
+                @foreach($anggotaAktif->take(4) as $orang)<span class="avatar" title="{{ $orang->name }}">{{ strtoupper(mb_substr($orang->name, 0, 1)) }}</span>@endforeach
+            </div>
+        </div>
+        <a href="{{ route('laporan.riwayat') }}" class="btn">Riwayat Laporan</a>
+    </section>
+
+    <section class="panel bulanan">
+        <div class="head">
+            <div>
+                <h3 id="judulBatang">Pengeluaran {{ $namaBulan }}</h3>
+                <span class="big" id="nilaiBatang">{{ $rp($pengeluaranBulanIni) }}</span>
+            </div>
+            <div class="tabs" role="group" aria-label="Jenis grafik batang">
+                <button type="button" data-jenis="pengeluaran" aria-pressed="true">Keluar</button>
+                <button type="button" data-jenis="pemasukan" aria-pressed="false">Masuk</button>
+            </div>
+        </div>
+        <div class="batang" id="batang">
+            @foreach($perBulan as $b)
+                <div class="kolom {{ $loop->last ? 'kini' : '' }}"><span></span><i></i><span>{{ $b['label'] }}</span></div>
+            @endforeach
+        </div>
+        <p class="mt-2"><span class="text-muted">Pemasukan {{ $namaBulan }}</span> <span class="nominal masuk">{{ $rp($pemasukanBulanIni) }}</span></p>
+    </section>
 
 </div>
-
-{{-- Chart.js --}}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const canvas = document.getElementById('grafikBulanan');
+(() => {
+    const seri = @json($seriSaldo), bulan = @json($perBulan->values()), namaBulan = @json($namaBulan);
+    const diam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rp = n => (n < 0 ? '-' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+    const tgl = s => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
-        if (!canvas || typeof Chart === 'undefined') return;
+    // Angka saldo menghitung naik
+    const angka = document.querySelector('[data-hitung]');
+    if (!diam) {
+        const akhir = +angka.dataset.hitung, awal = performance.now();
+        const langkah = t => { const p = Math.min(1, (t - awal) / 900); angka.textContent = rp(akhir * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(langkah); };
+        requestAnimationFrame(langkah);
+    }
 
-        const dataGrafik = @json($grafik);
-
-        new Chart(canvas, {
-            type: 'line',
-
-            data: {
-                labels: dataGrafik.map(d => d.bulan),
-
-                datasets: [
-                    {
-                        label: 'Pemasukan',
-                        data: dataGrafik.map(d => Number(d.pemasukan)),
-                        borderColor: '#15803D',
-                        backgroundColor: 'rgba(21, 128, 61, 0.06)',
-                        borderWidth: 2.5,
-                        tension: 0.35,
-                        fill: true,
-                        pointRadius: 3,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: '#15803D',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2
-                    },
-                    {
-                        label: 'Pengeluaran',
-                        data: dataGrafik.map(d => Number(d.pengeluaran)),
-                        borderColor: '#7A1626',
-                        backgroundColor: 'rgba(122, 22, 38, 0.05)',
-                        borderWidth: 2.5,
-                        tension: 0.35,
-                        fill: true,
-                        pointRadius: 3,
-                        pointHoverRadius: 6,
-                        pointBackgroundColor: '#7A1626',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2
-                    }
-                ]
-            },
-
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-
-                interaction: {
-                    intersect: false,
-                    mode: 'index'
-                },
-
-                plugins: {
-                    legend: {
-                        position: 'top',
-                        align: 'end',
-                        labels: {
-                            usePointStyle: true,
-                            pointStyle: 'circle',
-                            boxWidth: 7,
-                            boxHeight: 7,
-                            padding: 18,
-                            color: '#525252',
-                            font: {
-                                size: 11,
-                                family: 'Arial'
-                            }
-                        }
-                    },
-
-                    tooltip: {
-                        backgroundColor: '#171717',
-                        padding: 12,
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: function(context) {
-                                return context.dataset.label + ': Rp' +
-                                    new Intl.NumberFormat('id-ID')
-                                        .format(context.parsed.y);
-                            }
-                        }
-                    }
-                },
-
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        border: {
-                            display: false
-                        },
-                        grid: {
-                            color: '#f0f0f0'
-                        },
-                        ticks: {
-                            color: '#737373',
-                            font: {
-                                size: 10
-                            },
-                            callback: function(value) {
-                                return 'Rp' +
-                                    new Intl.NumberFormat('id-ID')
-                                        .format(value);
-                            }
-                        }
-                    },
-
-                    x: {
-                        border: {
-                            display: false
-                        },
-                        grid: {
-                            display: false
-                        },
-                        ticks: {
-                            color: '#737373',
-                            font: {
-                                size: 10
-                            }
-                        }
-                    }
-                }
-            }
-        });
+    // Grafik saldo
+    const kotak = document.getElementById('grafik'), titik = kotak.querySelector('.titik'), tip = kotak.querySelector('.tip');
+    let data = [], xy = [];
+    function tunjuk(i) {
+        const [x, y] = xy[i];
+        titik.style.left = x / 10 + '%'; titik.style.top = y / 2 + '%';
+        tip.style.left = Math.min(88, Math.max(12, x / 10)) + '%'; tip.style.top = y / 2 + '%';
+        tip.innerHTML = tgl(data[i][0]) + '<b>' + rp(data[i][1]) + '</b>';
+    }
+    function gambar(n) {
+        const batas = new Date(); batas.setMonth(batas.getMonth() - n);
+        data = seri.filter(s => new Date(s[0] + 'T00:00:00') >= batas);
+        const nilai = data.map(d => d[1]), max = Math.max(...nilai), min = Math.min(0, ...nilai), lebar = (max - min) || 1;
+        xy = data.map((d, i) => [i / Math.max(1, data.length - 1) * 1000, 190 - (d[1] - min) / lebar * 130]);
+        const garis = 'M' + xy.map(p => p.join(',')).join('L');
+        kotak.querySelector('.garis').setAttribute('d', garis);
+        kotak.querySelector('.area').setAttribute('d', garis + 'L1000,200L0,200Z');
+        document.getElementById('sumbu').innerHTML = [0, Math.floor(data.length / 2), data.length - 1].map(i => '<span>' + tgl(data[i][0]) + '</span>').join('');
+        kotak.classList.remove('gambar'); void kotak.offsetWidth; if (!diam) kotak.classList.add('gambar');
+        tunjuk(data.length - 1);
+    }
+    kotak.addEventListener('pointermove', e => {
+        const r = kotak.getBoundingClientRect();
+        tunjuk(Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (data.length - 1)));
     });
+    document.querySelectorAll('[data-bulan]').forEach(b => b.onclick = () => {
+        document.querySelectorAll('[data-bulan]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        gambar(+b.dataset.bulan);
+    });
+    gambar(6);
+
+    // Grafik batang
+    const kolom = document.querySelectorAll('.kolom');
+    function batang(jenis) {
+        const max = Math.max(1, ...bulan.map(b => b[jenis]));
+        kolom.forEach((k, i) => {
+            k.querySelector('span').textContent = bulan[i][jenis] ? (bulan[i][jenis] / 1000).toLocaleString('id-ID') + 'rb' : '';
+            k.querySelector('i').style.height = Math.max(3, bulan[i][jenis] / max * 130) + 'px';
+        });
+        document.getElementById('judulBatang').textContent = (jenis === 'pemasukan' ? 'Pemasukan ' : 'Pengeluaran ') + namaBulan;
+        document.getElementById('nilaiBatang').textContent = rp(bulan[bulan.length - 1][jenis]);
+    }
+    document.querySelectorAll('[data-jenis]').forEach(b => b.onclick = () => {
+        document.querySelectorAll('[data-jenis]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        batang(b.dataset.jenis);
+    });
+    setTimeout(() => batang('pengeluaran'), 200);
+
+    // Tumpukan kartu kas: klik kartu untuk membawanya ke depan
+    let urut = [...document.querySelectorAll('.atm')];
+    const susun = () => urut.forEach((k, i) => {
+        const tingkat = Math.min(i, 2), dasar = Math.min(urut.length - 1, 2) * 30;
+        k.style.top = dasar - tingkat * 30 + 'px';
+        k.style.transform = 'scale(' + (1 - tingkat * .06) + ')';
+        k.style.zIndex = urut.length - i;
+        k.style.visibility = i > 2 ? 'hidden' : 'visible';
+    });
+    urut.forEach(k => k.onclick = () => {
+        urut = k === urut[0] ? [...urut.slice(1), k] : [k, ...urut.filter(x => x !== k)];
+        susun();
+    });
+    susun();
+})();
 </script>
-
-{{-- Transaksi Terbaru --}}
-<div class="dashboard-section">
-
-    <div class="section-heading">
-        <div>
-            <h3>Transaksi Terbaru</h3>
-            <p class="section-caption">
-                Daftar transaksi keuangan yang terakhir dicatat
-            </p>
-        </div>
-    </div>
-
-    <div style="overflow-x: auto;">
-        <table class="dashboard-table">
-
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Tanggal</th>
-                    <th>Keterangan</th>
-                    <th>Kategori</th>
-                    <th>Jenis</th>
-                    <th>Jumlah</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse($transaksiTerbaru as $item)
-                    <tr>
-                        <td>{{ $loop->iteration }}</td>
-
-                        <td>
-                            {{ \Carbon\Carbon::parse($item->tanggal)->format('d-m-Y') }}
-                        </td>
-
-                        <td class="transaction-description">
-                            {{ $item->keterangan ?? '-' }}
-                        </td>
-
-                        <td>
-                            {{ $item->kategori->nama_kategori ?? '-' }}
-                        </td>
-
-                        <td>
-                            @if($item->jenis == 'pemasukan')
-                                <span class="transaction-badge income">
-                                    Pemasukan
-                                </span>
-                            @else
-                                <span class="transaction-badge expense">
-                                    Pengeluaran
-                                </span>
-                            @endif
-                        </td>
-
-                        <td class="transaction-amount">
-                            Rp{{ number_format((float) $item->jumlah, 0, ',', '.') }}
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="dashboard-empty">
-                            Belum ada data transaksi.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-
-        </table>
-    </div>
-
-    <div class="dashboard-footer">
-        <a href="{{ route('transaksi.index') }}" class="dashboard-link">
-            Lihat Semua Transaksi
-            <span aria-hidden="true">→</span>
-        </a>
-    </div>
-
-</div>
-
 @endsection

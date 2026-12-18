@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,615 +7,192 @@
 
     <title>@yield('title') - Keuangan Ormawa</title>
 
+    <link rel="icon" href="{{ asset('images/logo-ikon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        document.documentElement.dataset.theme = 'light';
+        try { document.documentElement.dataset.side = localStorage.getItem('sidebar') || 'mini'; } catch (e) {}
+    </script>
 
     <style>
         :root {
-            --primary: #7A1626;
-            --primary-dark: #4A1118;
-            --primary-soft: #F9EFF1;
-            --accent: #D4B896;
-
-            --background: #F5F5F5;
-            --surface: #FFFFFF;
-            --text: #171717;
-            --muted: #737373;
-            --border: #E5E5E5;
-
-            --success: #15803D;
-            --success-bg: #DCFCE7;
-            --danger: #C0171F;
-            --danger-bg: #FEE2E2;
-
-            --sidebar-width: 250px;
-            --radius: 18px;
-            --shadow: 0 2px 8px rgba(0, 0, 0, .025);
+            --primary: #7A1626; --primary-dark: #4A1118; --accent: #D4B896;
+            --bg: #140709; --surface: rgba(58,22,30,.42); --surface-2: rgba(255,255,255,.07); --border: rgba(255,255,255,.13);
+            --field: rgba(10,3,5,.45); --link: #D4B896; --kilau: rgba(255,255,255,.10); --bayang: rgba(0,0,0,.35); --blob-a: #A6263A; --blob-b: #D4B896; --blob-op: .38;
+            --text: #FAF7F5; --heading: #FAF7F5; --muted: #B59EA2;
+            --success: #5BD68A; --danger: #FF7B81; --ok-bg: rgba(91,214,138,.14); --bad-bg: rgba(255,123,129,.14);
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', system-ui, sans-serif;
+        :root[data-theme="light"] {
+            --bg: #F6EFEB; --surface: rgba(255,255,255,.50); --surface-2: rgba(122,22,38,.07); --border: rgba(122,22,38,.14);
+            --field: rgba(255,255,255,.65); --link: #7A1626; --kilau: rgba(255,255,255,.85); --bayang: rgba(74,17,24,.10); --blob-a: #C4566A; --blob-b: #D4B896; --blob-op: .55;
+            --text: #1F1416; --heading: #4A1118; --muted: #6B585C;
+            --success: #146C34; --danger: #B3141C; --ok-bg: rgba(21,128,61,.13); --bad-bg: rgba(192,23,31,.11);
         }
-
-        body {
-            background: var(--background);
-            color: var(--text);
-            min-height: 100vh;
-            font-size: 13px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a {
-            color: inherit;
-        }
-
-        button,
-        input,
-        select,
-        textarea {
-            font: inherit;
-        }
-
-        /* ================= SIDEBAR ================= */
-
-        .sidebar {
-            width: var(--sidebar-width);
-            height: 100vh;
-            background: var(--surface);
-            color: var(--text);
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding: 25px 17px 20px;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            z-index: 100;
-            border-right: 1px solid var(--border);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 3px 7px;
-            margin-bottom: 31px;
-        }
-
-        .brand-logo {
-            width: 42px;
-            height: 42px;
-            flex-shrink: 0;
-            border-radius: 13px;
-            background: var(--primary);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 21px;
-            font-weight: 800;
-        }
-
-        .brand-name {
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: .2px;
-            color: var(--primary-dark);
-        }
-
-        .brand small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 400;
-            margin-top: 5px;
-        }
-
-        .menu {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-        }
-
-        .menu-title {
-            color: #A3A3A3;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .9px;
-            margin: 19px 11px 9px;
-            text-transform: uppercase;
-        }
-
-        .menu a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            color: #525252;
-            text-decoration: none;
-            border-radius: 9px;
-            margin-bottom: 4px;
-            font-size: 12px;
-            font-weight: 500;
-            min-height: 41px;
-            transition: background .2s, color .2s;
-        }
-
-        .menu a:hover {
-            background: #F5F5F5;
-            color: var(--primary);
-        }
-
-        .menu a.active {
-            background: var(--primary-soft);
-            color: var(--primary);
-            font-weight: 700;
-            position: relative;
-        }
-
-        .menu a.active::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 10px;
-            bottom: 10px;
-            width: 3px;
-            border-radius: 5px;
-            background: var(--primary);
-        }
-
-        .menu-icon {
-            width: 21px;
-            text-align: center;
-            font-size: 15px;
-            flex-shrink: 0;
-        }
-
-        .notification-count {
-            background: var(--primary);
-            color: white;
-            min-width: 19px;
-            height: 19px;
-            padding: 0 5px;
-            border-radius: 20px;
-            font-size: 10px;
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            font-weight: 700;
-        }
-
-        .logout {
-            margin-top: 15px;
-            width: 100%;
-            min-height: 40px;
-            padding: 10px;
-            border: 1px solid #E5C9CD;
-            background: white;
-            color: var(--primary);
-            border-radius: 9px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            transition: .2s;
-        }
-
-        .logout:hover {
-            background: var(--primary-soft);
-            border-color: var(--primary);
-        }
-
-        /* ================= MAIN CONTENT ================= */
-
-        .main {
-            margin-left: var(--sidebar-width);
-            padding: 28px 34px;
-            min-height: 100vh;
-            max-width: 1800px;
-        }
-
-        /* ================= TOPBAR ================= */
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 27px;
-            gap: 15px;
-        }
-
-        .topbar h2 {
-            color: var(--text);
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: -.5px;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .notification-button {
-            position: relative;
-            width: 39px;
-            height: 39px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: var(--primary);
-            text-decoration: none;
-            font-size: 17px;
-            transition: .2s;
-        }
-
-        .notification-button:hover {
-            background: var(--primary-soft);
-            border-color: #E5C9CD;
-        }
-
-        .notification-button .notification-count {
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            border: 2px solid var(--background);
-        }
-
-        .user {
-            background: white;
-            padding: 8px 13px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 11px;
-            line-height: 1.5;
-        }
-
-        .user strong {
-            color: var(--text);
-            font-weight: 600;
-        }
-
-        .user small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-        }
-
-        /* ================= PANEL ================= */
-
-        .panel {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 22px;
-            box-shadow: var(--shadow);
-        }
-
-        .panel h3 {
-            color: var(--text);
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
-
-        /* ================= BUTTON ================= */
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            min-height: 36px;
-            padding: 8px 15px;
-            background: var(--primary);
-            color: white;
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
-            transition: .2s;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        .btn-secondary {
-            background: #F5F5F5;
-            color: #404040;
-            border-color: var(--border);
-        }
-
-        .btn-secondary:hover {
-            background: #E5E5E5;
-            color: #171717;
-            border-color: #D4D4D4;
-        }
-
-        .btn-danger {
-            background: var(--danger);
-            border-color: var(--danger);
-        }
-
-        .btn-warning {
-            background: var(--accent);
-            color: var(--primary-dark);
-            border-color: var(--accent);
-        }
-
-        /* ================= TABLE ================= */
-
-        .table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 18px;
-            font-size: 12px;
-            background: white;
-        }
-
-        .table th,
-        .table td {
-            padding: 13px 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-            font-variant-numeric: tabular-nums;
-            vertical-align: middle;
-        }
-
-        .table th {
-            background: #FAFAFA;
-            color: #737373;
-            font-size: 10px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: .4px;
-        }
-
-        .table tbody tr:hover {
-            background: #FAFAFA;
-        }
-
-        .table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* ================= FORM ================= */
-
-        .form-group {
-            margin-bottom: 17px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 7px;
-            font-size: 12px;
-            font-weight: 600;
-            color: #404040;
-        }
-
-        .form-control {
-            width: 100%;
-            min-height: 39px;
-            padding: 9px 12px;
-            border: 1px solid #D4D4D4;
-            border-radius: 8px;
-            font-size: 12px;
-            color: var(--text);
-            outline: none;
-            background: white;
-            transition: border .2s, box-shadow .2s;
-        }
-
-        .form-control::placeholder {
-            color: #A3A3A3;
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(122, 22, 38, .08);
-        }
-
-        textarea.form-control {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        select.form-control {
-            cursor: pointer;
-        }
-
-        /* ================= ALERT ================= */
-
-        .alert {
-            padding: 13px 16px;
-            margin-bottom: 17px;
-            border-radius: 10px;
-            font-size: 12px;
-            line-height: 1.6;
-            border: 1px solid transparent;
-        }
-
-        .success {
-            background: var(--success-bg);
-            color: #166534;
-            border-color: #BBF7D0;
-        }
-
-        .error {
-            background: var(--danger-bg);
-            color: #991B1B;
-            border-color: #FECACA;
-        }
-
-        /* ================= BADGE ================= */
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 9px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 600;
-        }
-
-        .badge-income {
-            background: var(--success-bg);
-            color: #166534;
-        }
-
-        .badge-expense {
-            background: var(--danger-bg);
-            color: #991B1B;
-        }
-
-        /* ================= ACTIONS ================= */
-
-        .actions {
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        /* ================= MOBILE NAV ================= */
-
-        .bottom-nav {
-            display: none;
-        }
-
-        /* ================= ACCESSIBILITY ================= */
-
-        :focus-visible {
-            outline: 2px solid var(--primary);
-            outline-offset: 3px;
-        }
-
-        /* ================= TABLET ================= */
-
-        @media (max-width: 1000px) {
-            :root {
-                --sidebar-width: 220px;
-            }
-
-            .main {
-                padding: 24px 22px;
-            }
-        }
-
-        /* ================= MOBILE ================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif; }
+        html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+        body { font-weight: 600; font-size: 14px; line-height: 1.55; letter-spacing: 0; word-spacing: .06em; font-variant-numeric: tabular-nums; }
+        h1, h2, h3, h4 { font-weight: 800; letter-spacing: -.01em; word-spacing: .08em; line-height: 1.25; }
+        strong, b, th { font-weight: 800; }
+        .nominal, .kartu-masuk h2, .kartu-keluar h2 { font-weight: 800; letter-spacing: -.01em; }
+        ::selection { background: rgba(122,22,38,.18); color: inherit; }
+        html { color-scheme: dark; background: var(--bg); }
+        html[data-theme="light"] { color-scheme: light; }
+        select option { background: var(--bg); color: var(--text); }
+        body::before, body::after { content: ''; position: fixed; z-index: -1; width: 55vmax; height: 55vmax; border-radius: 50%; opacity: var(--blob-op); pointer-events: none; animation: melayang 18s ease-in-out infinite alternate; }
+        body::before { top: -22vmax; right: -12vmax; background: radial-gradient(circle, var(--blob-a), transparent 68%); }
+        body::after { bottom: -28vmax; left: -14vmax; background: radial-gradient(circle, var(--blob-b), transparent 68%); animation-delay: -9s; }
+        @keyframes melayang { to { transform: translate(-7vmax, 7vmax) scale(1.15); } }
+        body { transition: color .3s; color: var(--text); min-height: 100vh; font-size: 14px; line-height: 20px; }
+        svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+        .rail { position: fixed; top: 16px; bottom: 16px; left: 16px; width: 56px; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 0; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+        .brand-logo { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--primary-dark); font-weight: 700; font-size: 18px; text-decoration: none; margin-bottom: 10px; }
+        .menu { display: flex; flex-direction: column; gap: 8px; flex: 1; align-items: center; }
+        .rail a.item, .rail button.item, .round { position: relative; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); background: var(--surface-2); border: 0; cursor: pointer; text-decoration: none; transition: transform .2s, background .2s, color .2s; }
+        .rail a.item:hover, .rail button.item:hover, .round:hover { color: var(--text); transform: translateY(-2px); }
+        .rail a.item.active { background: linear-gradient(145deg, #A6263A, var(--primary)); color: #fff; box-shadow: 0 6px 18px rgba(166,38,58,.45); }
+        .rail a.item::after { content: attr(data-label); position: absolute; left: 48px; padding: 4px 10px; border-radius: 8px; background: var(--accent); color: var(--primary-dark); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transform: translateX(-4px); transition: .2s; }
+        .rail a.item:hover::after, .rail a.item:focus-visible::after { opacity: 1; transform: none; }
+
+        .shell { margin-left: 88px; padding: 16px 20px 32px 16px; max-width: none; }
+        .topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+        .search { display: flex; align-items: center; gap: 10px; flex: 1; max-width: 420px; height: 42px; padding: 0 6px 0 14px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+        .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font-size: 14px; }
+        .search kbd { padding: 4px 10px; border-radius: 16px; background: var(--surface-2); font-size: 12px; }
+        .spacer { flex: 1; }
+        .dot { position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 19px; background: #E5202B; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff, 0 3px 8px rgba(229,32,43,.45); animation: pulse 1.8s infinite; }
+        .rail a.item { position: relative; }
+        .lbl-notif { display: flex; align-items: center; flex: 1; }
+        .pin { display: none; position: absolute; top: 2px; right: 4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 18px; background: #E5202B; color: #fff; font-size: 10px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+        :root[data-side="mini"] .pin { display: block; }
+        .avatar { width: 36px; height: 36px; border-radius: 36px; display: grid; place-items: center; background: var(--accent); color: var(--primary-dark); font-weight: 700; flex: none; }
+        .who { line-height: 16px; font-size: 13px; }
+        .who small { display: block; color: var(--muted); }
+        .page-title { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 16px; }
+
+        .container { display: flex; flex-direction: column; gap: 16px; }
+        .panel, .card, .rail, .search, .bottom-nav, .stat-card, .anggota-panel, .notif-card { -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+        .panel, .card, .rail { box-shadow: inset 0 1px 0 var(--kilau), 0 12px 32px var(--bayang); }
+        .panel, .card { background: linear-gradient(160deg, var(--surface-2), var(--surface) 55%); border: 1px solid var(--border); border-radius: 22px; min-width: 0; animation: naik .6s cubic-bezier(.2,.7,.2,1) backwards; }
+        .panel { padding: 20px; }
+        .container > :nth-child(2) { animation-delay: .08s; } .container > :nth-child(3) { animation-delay: .16s; }
+        .panel h3 { font-size: 17px; line-height: 24px; font-weight: 600; margin-bottom: 8px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 0 16px; border: 1px solid transparent; border-radius: 14px; background: linear-gradient(145deg, #A6263A, var(--primary)); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; transition: transform .2s, filter .2s; }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+        .btn-secondary, .btn-light, .btn-outline-secondary { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+        .btn-danger { background: #B3202B; }
+        .btn-warning { background: var(--accent); color: var(--primary-dark); }
+
+        .table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        .table th, .table td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+        .table th { color: var(--muted); font-size: 12px; font-weight: 600; }
+        .table tbody tr { transition: background .2s; } .table tbody tr:hover { background: var(--surface-2); }
+        .table .btn { min-height: 30px; padding: 0 12px; font-size: 12px; border-radius: 10px; }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label, .form-label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input.form-control, select.form-control, textarea.form-control, .form-select { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; background: var(--field); color: var(--text); outline: none; }
+        .form-control:focus, .form-select:focus, .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(212,184,150,.18); }
+        textarea.form-control { min-height: 100px; }
+        .alert { padding: 12px 16px; border-radius: 14px; }
+        .success { background: var(--ok-bg); color: var(--success); } .error { background: var(--bad-bg); color: var(--danger); }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .badge-income { background: var(--ok-bg); color: var(--success); } .badge-expense { background: var(--bad-bg); color: var(--danger); }
+        .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .d-flex { display: flex; flex-wrap: wrap; gap: 12px; } .justify-content-between { justify-content: space-between; } .justify-content-end { justify-content: flex-end; } .align-items-center { align-items: center; }
+        .gap-2 { gap: 8px; } .mb-0 { margin-bottom: 0; } .mb-1 { margin-bottom: 4px; } .mb-3 { margin-bottom: 16px; } .mb-4 { margin-bottom: 16px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 16px; }
+        .p-4 { padding: 24px; } .text-center { text-align: center; } .text-muted { color: var(--muted); } .table-responsive { overflow-x: auto; } .btn-close { display: none; }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0 16px; }
+
+        .ic-matahari { display: block; } .ic-bulan { display: none; }
+        :root[data-theme="light"] .ic-matahari { display: none; } :root[data-theme="light"] .ic-bulan { display: block; }
+        .bottom-nav { display: none; }
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        @keyframes naik { from { opacity: 0; transform: translateY(18px); } }
+        @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(212,184,150,0); } from { box-shadow: 0 0 0 0 rgba(212,184,150,.7); } }
 
         @media (max-width: 639px) {
-            .sidebar {
-                display: none;
-            }
-
-            .main {
-                margin-left: 0;
-                padding: 19px 15px 100px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                flex-direction: column;
-                gap: 13px;
-                margin-bottom: 21px;
-            }
-
-            .topbar h2 {
-                font-size: 19px;
-            }
-
-            .topbar-right {
-                width: 100%;
-                justify-content: flex-end;
-            }
-
-            .panel {
-                padding: 17px;
-                border-radius: 14px;
-            }
-
-            .panel h3 {
-                font-size: 15px;
-            }
-
-            .table {
-                min-width: 640px;
-            }
-
-            .bottom-nav {
-                display: flex;
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                z-index: 150;
-                overflow-x: auto;
-                background: white;
-                border-top: 1px solid var(--border);
-                padding-bottom: env(safe-area-inset-bottom);
-                box-shadow: 0 -3px 12px rgba(0, 0, 0, .035);
-            }
-
-            .bottom-nav a,
-            .bottom-nav button {
-                flex: 1 0 70px;
-                min-height: 57px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                gap: 4px;
-                padding: 5px 6px;
-                border: 0;
-                background: none;
-                font-size: 10px;
-                font-weight: 600;
-                color: var(--muted);
-                text-decoration: none;
-                cursor: pointer;
-            }
-
-            .bottom-nav a.active {
-                color: var(--primary);
-                background: var(--primary-soft);
-            }
-
-            .bottom-icon {
-                font-size: 17px;
-            }
-
-            .bottom-nav button:hover {
-                color: var(--primary);
-            }
-
-            .bottom-nav form {
-                flex: 1 0 70px;
-            }
-
-            .bottom-nav form button {
-                width: 100%;
-                height: 100%;
-            }
+            .rail, .who, .search kbd { display: none; }
+            .topbar { gap: 6px; } .search { min-width: 0; } .round { width: 34px; height: 34px; flex: none; }
+            .shell { margin-left: 0; padding: 12px 12px 90px; }
+            .panel { padding: 16px; }
+            .table { min-width: 640px; }
+            .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; overflow-x: auto; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+            .bottom-nav a, .bottom-nav button { flex: 1 0 74px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; font-size: 11px; color: var(--muted); text-decoration: none; cursor: pointer; }
+            .bottom-nav a.active { color: var(--link); background: var(--surface-2); }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            * {
-                transition: none !important;
-                animation: none !important;
-            }
-        }
+        /* Animasi masuk dan keluar halaman (ringan) */
+        @keyframes masuk { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes turun { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+        .topbar { animation: turun .45s cubic-bezier(.2,.7,.2,1) both; }
+        .rail { animation: geser .5s cubic-bezier(.2,.7,.2,1) both; }
+        @keyframes geser { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+        main.container > *, .dash > * { animation: masuk .55s cubic-bezier(.2,.7,.2,1) both; }
+        main.container > :nth-child(2), .dash > :nth-child(2) { animation-delay: .06s; }
+        main.container > :nth-child(3), .dash > :nth-child(3) { animation-delay: .12s; }
+        main.container > :nth-child(4), .dash > :nth-child(4) { animation-delay: .18s; }
+        main.container > :nth-child(n+5), .dash > :nth-child(n+5) { animation-delay: .24s; }
+        main.container { transition: opacity .2s ease, transform .2s ease; }
+        body.keluar main.container { opacity: 0; transform: translateY(-8px); }
+        body.keluar .topbar { opacity: .6; transition: opacity .2s ease; }
+        @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+        /* ===== SIDEBAR KACA BERLABEL ===== */
+        :root { --lebar: 248px; --g1: #1B0A0E; --g2: #3A0F18; --g3: #130608; }
+        :root[data-theme="light"] { --g1: #FCF5F1; --g2: #F4DEDA; --g3: #EBD8C2; }
+        :root[data-side="mini"] { --lebar: 76px; }
+        html { background: linear-gradient(135deg, var(--g1), var(--g2) 55%, var(--g3)) fixed; }
+        body { background: none; }
+        .rail { width: var(--lebar); align-items: stretch; padding: 14px 12px; gap: 6px; transition: width .3s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+        .rail .brand { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 2px; margin-bottom: 8px; color: var(--heading); text-decoration: none; font-weight: 700; line-height: 16px; }
+        .rail .brand img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; background: transparent; object-fit: contain; }
+        .rail .brand small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+        .menu { align-items: stretch; gap: 4px; overflow-y: auto; scrollbar-width: none; }
+        .rail a.item, .rail button.item { width: 100%; height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 13px; border-radius: 14px; background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
+        .rail a.item:hover, .rail button.item:hover { background: var(--surface-2); transform: none; }
+        .rail a.item.active { background: linear-gradient(145deg, #A6263A, var(--primary)); color: #fff; }
+        .rail a.item::after { display: none; }
+        .lencana { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 20px; background: #E5202B; box-shadow: 0 2px 6px rgba(229,32,43,.4); color: #fff; font-size: 11px; font-style: normal; line-height: 20px; text-align: center; }
+        .kartu-user { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--border); }
+        .kartu-user .lbl { display: flex; flex-direction: column; min-width: 0; line-height: 16px; font-size: 13px; }
+        .kartu-user strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        .kartu-user small { color: var(--muted); }
+        .shell { margin-left: calc(var(--lebar) + 32px); transition: margin-left .3s cubic-bezier(.2,.8,.2,1); }
+        :root[data-side="mini"] .rail .lbl { display: none; }
+        :root[data-side="mini"] .rail a.item, :root[data-side="mini"] .rail button.item { justify-content: center; padding: 0; }
+        :root[data-side="mini"] .rail .brand, :root[data-side="mini"] .kartu-user { justify-content: center; }
+        :root[data-side="mini"] .rail a.item::after { display: block; content: attr(title); left: 56px; top: 50%; margin-top: -14px; z-index: 60; }
+        :root[data-side="mini"] .rail a.item { position: relative; }
+        :root[data-side="mini"] .rail a.item:hover::after { opacity: 1; transform: none; }
+        :root[data-side="mini"] .rail { overflow: visible; }
+        :root[data-side="mini"] .menu { overflow: visible; }
+        :root[data-side="mini"] .lencana { display: none; }
+        .who { display: none; }
+        .panel, .card { background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%); }
+        @media (max-width: 1100px) { :root { --lebar: 76px; } .rail .lbl { display: none; } .rail a.item, .rail button.item { justify-content: center; padding: 0; } .rail .brand, .kartu-user { justify-content: center; } #ciutkan { display: none; } }
+        @media (max-width: 639px) { #ciutkan { display: none; } .shell { margin-left: 0; } }
+        /* ===== PEMASUKAN HIJAU, PENGELUARAN MERAH (ubah di sini bila ingin ditukar) ===== */
+        :root { --masuk: #0E7A3C; --masuk-bg: rgba(22,163,74,.13); --masuk-ring: rgba(22,163,74,.28); --keluar: #C4202B; --keluar-bg: rgba(220,38,38,.12); --keluar-ring: rgba(220,38,38,.28); }
+        .nominal { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .nominal::before { content: '↗'; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 22px; font-size: 12px; line-height: 1; flex: none; }
+        .nominal.masuk { color: var(--masuk); } .nominal.masuk::before { content: '↗'; background: var(--masuk-bg); box-shadow: 0 0 0 1px var(--masuk-ring); }
+        .nominal.keluar { color: var(--keluar); } .nominal.keluar::before { content: '↘'; background: var(--keluar-bg); box-shadow: 0 0 0 1px var(--keluar-ring); }
+        .nominal.besar { font-size: 26px; line-height: 34px; letter-spacing: -.02em; } .nominal.besar::before { width: 32px; height: 32px; font-size: 16px; }
+        .badge-income, .badge-expense { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 8px; font-weight: 700; }
+        .badge-income::before, .badge-expense::before { content: ''; width: 7px; height: 7px; border-radius: 7px; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
+        .badge-income { background: linear-gradient(135deg, rgba(22,163,74,.20), rgba(22,163,74,.08)); color: var(--masuk); box-shadow: inset 0 0 0 1px var(--masuk-ring); }
+        .badge-expense { background: linear-gradient(135deg, rgba(220,38,38,.18), rgba(220,38,38,.07)); color: var(--keluar); box-shadow: inset 0 0 0 1px var(--keluar-ring); }
+        .kartu-masuk, .kartu-keluar { position: relative; overflow: hidden; }
+        .kartu-masuk::after, .kartu-keluar::after { content: ''; position: absolute; width: 140px; height: 140px; right: -40px; top: -50px; border-radius: 50%; pointer-events: none; }
+        .kartu-masuk::after { background: radial-gradient(circle, rgba(22,163,74,.28), transparent 70%); }
+        .kartu-keluar::after { background: radial-gradient(circle, rgba(220,38,38,.26), transparent 70%); }
+    .bottom-icon .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto; }
     </style>
 </head>
 
@@ -636,235 +212,258 @@
 
 @if ($user)
 
-{{-- ================= SIDEBAR ================= --}}
+{{-- ================= RAIL IKON ================= --}}
 
-<aside class="sidebar">
+<aside class="rail">
+    <a href="{{ route('dashboard') }}" class="brand" aria-label="Keuangan Ormawa"><img src="{{ asset('images/logo-ikon.png') }}" alt=""><span class="lbl">Keuangan<small>Ormawa</small></span></a>
 
-    <div class="brand">
-        <div class="brand-logo">K</div>
-
-        <div class="brand-name">
-            KEUANGAN ORMAWA
-            <small>Sistem Informasi Keuangan</small>
-        </div>
-    </div>
-
-    <nav class="menu">
-
-        <div class="menu-title">Menu Utama</div>
-
+    <nav class="menu" aria-label="Menu utama">
+        {{-- Dashboard --}}
         <a href="{{ route('dashboard') }}"
-           class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-            <span class="menu-icon">⌂</span>
-            <span>Dashboard</span>
-        </a>
-
+           class="item {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span class="lbl">Dashboard</span></a>
+        {{-- Kategori --}}
         @if($canManageFinance)
-
             <a href="{{ route('kategori.index') }}"
-               class="{{ request()->routeIs('kategori.*') ? 'active' : '' }}">
-                <span class="menu-icon">▤</span>
-                <span>Kategori</span>
-            </a>
-
+               class="item {{ request()->routeIs('kategori.*') ? 'active' : '' }}" title="Kategori"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="lbl">Kategori</span></a>
+            {{-- Kegiatan --}}
             <a href="{{ route('kegiatan.index') }}"
-               class="{{ request()->routeIs('kegiatan.*') ? 'active' : '' }}">
-                <span class="menu-icon">▦</span>
-                <span>Kegiatan</span>
-            </a>
-
+               class="item {{ request()->routeIs('kegiatan.*') ? 'active' : '' }}" title="Kegiatan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="lbl">Kegiatan</span></a>
         @endif
-
+        {{-- Transaksi --}}
         <a href="{{ route('transaksi.index') }}"
-           class="{{ request()->routeIs('transaksi.*') ? 'active' : '' }}">
-            <span class="menu-icon">⇄</span>
-            <span>Transaksi</span>
-        </a>
-
+           class="item {{ request()->routeIs('transaksi.*') ? 'active' : '' }}" title="Transaksi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg><span class="lbl">Transaksi</span></a>
+        {{-- Kas --}}
         <a href="{{ route('kas.index') }}"
-           class="{{ request()->routeIs('kas.*') ? 'active' : '' }}">
-            <span class="menu-icon">▣</span>
-            <span>Kas</span>
-        </a>
-
+           class="item {{ request()->routeIs('kas.*') ? 'active' : '' }}" title="Kas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M17 14h.01"/></svg><span class="lbl">Kas</span></a>
+        {{-- Laporan --}}
         <a href="{{ route('laporan.index') }}"
-           class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-            <span class="menu-icon">▧</span>
-            <span>Laporan</span>
-        </a>
-
-        <div class="menu-title">Manajemen</div>
-
+           class="item {{ request()->routeIs('laporan.*') ? 'active' : '' }}" title="Laporan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">Laporan</span></a>
+        {{-- Anggota khusus Admin --}}
         @if($isAdmin)
-
             <a href="{{ route('anggota.index') }}"
-               class="{{ request()->routeIs('anggota.*') ? 'active' : '' }}">
-                <span class="menu-icon">♧</span>
-                <span>Anggota</span>
-            </a>
-
+               class="item {{ request()->routeIs('anggota.*') ? 'active' : '' }}" title="Anggota"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg><span class="lbl">Anggota</span></a>
         @endif
-
+        {{-- Notifikasi --}}
         <a href="{{ route('notifikasi.index') }}"
-           class="{{ request()->routeIs('notifikasi.*') ? 'active' : '' }}">
-
-            <span class="menu-icon">♧</span>
-            <span style="flex:1;">Notifikasi</span>
-
-            @if($jumlahNotifikasi > 0)
-                <span class="notification-count">
-                    {{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}
-                </span>
-            @endif
-
-        </a>
-
+           class="item {{ request()->routeIs('notifikasi.*') ? 'active' : '' }}" title="Notifikasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg>@if($jumlahNotifikasi > 0)<b class="pin">{{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}</b>@endif<span class="lbl lbl-notif">Notifikasi @if($jumlahNotifikasi > 0)<em class="lencana">{{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}</em>@endif</span></a>
     </nav>
+
+    <div class="kartu-user" title="{{ $user->name }}">
+        <span class="avatar">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+        <span class="lbl"><strong>{{ $user->name }}</strong><small>{{ ucfirst($user->role) }}</small></span>
+    </div>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button type="submit" class="logout">
-            ↪ &nbsp; Keluar
-        </button>
+        <button type="submit" class="item" title="Keluar" aria-label="Keluar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span class="lbl">Keluar</span></button>
     </form>
-
 </aside>
 
 
-{{-- ================= MAIN CONTENT ================= --}}
-
-<main class="main">
+<div class="shell">
 
     <header class="topbar">
-
-        <h2>@yield('page-title')</h2>
-
-        <div class="topbar-right">
-
-            <a href="{{ route('notifikasi.index') }}"
-               class="notification-button"
-               title="Lihat Notifikasi"
-               aria-label="Lihat notifikasi">
-
-                &#128276;
-
-                @if($jumlahNotifikasi > 0)
-                    <span class="notification-count">
-                        {{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}
-                    </span>
-                @endif
-
-            </a>
-
-            <div class="user">
-                <strong>{{ $user->name }}</strong>
-                <small>{{ ucfirst($user->role) }}</small>
-            </div>
-
-        </div>
-
+        <button type="button" class="round" id="ciutkan" title="Ciutkan atau lebarkan menu" aria-label="Ciutkan atau lebarkan menu">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg>
+        </button>
+        <form class="search" action="{{ route('transaksi.index') }}" method="GET" role="search">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" name="search" id="cari" placeholder="Cari transaksi" aria-label="Cari transaksi" value="{{ request('search') }}">
+            <kbd>Ctrl K</kbd>
+        </form>
+        <span class="spacer"></span>
+        <a href="{{ url()->current() }}" class="round" title="Muat ulang" aria-label="Muat ulang"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></a>
+        <a href="{{ route('notifikasi.index') }}" class="round" title="Notifikasi" aria-label="Lihat notifikasi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+            @if($jumlahNotifikasi > 0)<span class="dot">{{ $jumlahNotifikasi > 99 ? '99+' : $jumlahNotifikasi }}</span>@endif
+        </a>
+        <span class="avatar">{{ strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+        <div class="who"><strong>{{ $user->name }}</strong><small>{{ ucfirst($user->role) }}</small></div>
     </header>
 
+    @hasSection('tanpa-judul')
+    @else
+        <h1 class="page-title">@yield('page-title', View::getSection('title'))</h1>
+    @endif
+
+    <main class="container">
+
+    {{-- Pesan sukses --}}
     @if(session('success'))
+
         <div class="alert success">
             {{ session('success') }}
         </div>
+
     @endif
 
+
+    {{-- Pesan error --}}
     @if(session('error'))
+
         <div class="alert error">
             {{ session('error') }}
         </div>
+
     @endif
 
+
+    {{-- Validasi form --}}
     @if($errors->any())
+
         <div class="alert error">
 
-            <strong>Periksa kembali data yang dimasukkan:</strong>
+            <strong>
+                Periksa kembali data yang dimasukkan:
+            </strong>
 
             <ul style="margin-left:20px; margin-top:8px;">
+
                 @foreach($errors->all() as $error)
+
                     <li>{{ $error }}</li>
+
                 @endforeach
+
             </ul>
 
         </div>
+
     @endif
 
+
+    {{-- Konten halaman --}}
     @yield('content')
 
-</main>
+    </main>
+</div>
+
+<script>
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('cari').focus(); }
+    });
+</script>
+<script>
+    document.getElementById('ciutkan').addEventListener('click', () => {
+        const root = document.documentElement;
+        root.dataset.side = root.dataset.side === 'mini' ? 'open' : 'mini';
+        try { localStorage.setItem('sidebar', root.dataset.side); } catch (e) {}
+    });
+</script>
+<script>
+    // Pudar halus sebelum pindah halaman
+    (function () {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href]');
+            if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            if (a.target && a.target !== '_self' || a.hasAttribute('download')) return;
+            var u = new URL(a.href, location.href);
+            if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+            e.preventDefault();
+            document.body.classList.add('keluar');
+            setTimeout(function () { location.href = a.href; }, 190);
+        });
+        window.addEventListener('pageshow', function () { document.body.classList.remove('keluar'); });
+    })();
+</script>
+
 
 
 {{-- ================= MOBILE BOTTOM NAVIGATION ================= --}}
 
 <nav class="bottom-nav" aria-label="Menu utama">
 
+    {{-- Dashboard --}}
     <a href="{{ route('dashboard') }}"
        class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-        <span class="bottom-icon">⌂</span>
+
+        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>
         <span>Beranda</span>
+
     </a>
 
+    {{-- Transaksi --}}
     <a href="{{ route('transaksi.index') }}"
        class="{{ request()->routeIs('transaksi.*') ? 'active' : '' }}">
-        <span class="bottom-icon">⇄</span>
+
+        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></span>
         <span>Transaksi</span>
+
     </a>
 
+    {{-- Kas --}}
     <a href="{{ route('kas.index') }}"
        class="{{ request()->routeIs('kas.*') ? 'active' : '' }}">
-        <span class="bottom-icon">▣</span>
+
+        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M17 14h.01"/></svg></span>
         <span>Kas</span>
+
     </a>
 
+    {{-- Laporan --}}
     <a href="{{ route('laporan.index') }}"
        class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-        <span class="bottom-icon">▧</span>
+
+        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
         <span>Laporan</span>
+
     </a>
 
+    {{-- Kategori dan kegiatan --}}
     @if($canManageFinance)
 
         <a href="{{ route('kategori.index') }}"
            class="{{ request()->routeIs('kategori.*') ? 'active' : '' }}">
-            <span class="bottom-icon">▤</span>
+
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
             <span>Kategori</span>
+
         </a>
 
         <a href="{{ route('kegiatan.index') }}"
            class="{{ request()->routeIs('kegiatan.*') ? 'active' : '' }}">
-            <span class="bottom-icon">▦</span>
+
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
             <span>Kegiatan</span>
+
         </a>
 
     @endif
 
+    {{-- Anggota --}}
     @if($isAdmin)
 
         <a href="{{ route('anggota.index') }}"
            class="{{ request()->routeIs('anggota.*') ? 'active' : '' }}">
-            <span class="bottom-icon">♧</span>
+
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg></span>
             <span>Anggota</span>
+
         </a>
 
     @endif
 
+    {{-- Notifikasi --}}
     <a href="{{ route('notifikasi.index') }}"
        class="{{ request()->routeIs('notifikasi.*') ? 'active' : '' }}">
-        <span class="bottom-icon">♧</span>
+
+        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg></span>
         <span>Notifikasi</span>
+
     </a>
 
+    {{-- Logout --}}
     <form method="POST"
           action="{{ route('logout') }}"
-          style="display:flex; flex:1 0 70px;">
+          style="display:flex; flex:1 0 74px;">
 
         @csrf
 
         <button type="submit">
-            <span class="bottom-icon">↪</span>
+
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
             <span>Keluar</span>
+
         </button>
 
     </form>
@@ -873,6 +472,7 @@
 
 @else
 
+    {{-- Halaman untuk pengguna yang belum login, misalnya halaman login --}}
     @yield('content')
 
 @endif

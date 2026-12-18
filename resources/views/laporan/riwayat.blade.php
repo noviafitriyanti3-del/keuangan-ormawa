@@ -9,8 +9,8 @@
 {{-- NOTIFIKASI BERHASIL --}}
 @if(session('success'))
     <div class="panel" style="
-        background:#dcfce7;
-        color:#166534;
+        background:var(--ok-bg);
+        color:var(--muted);
         padding:15px;
         margin-bottom:20px;
         border-radius:10px;
@@ -22,8 +22,8 @@
 {{-- NOTIFIKASI ERROR --}}
 @if($errors->any())
     <div class="panel" style="
-        background:#fee2e2;
-        color:#991b1b;
+        background:var(--bad-bg);
+        color:var(--danger);
         padding:15px;
         margin-bottom:20px;
         border-radius:10px;
@@ -52,11 +52,11 @@
     ">
 
         <div>
-            <h3 style="color:#4A1118; margin-bottom:5px;">
+            <h3 style="color:var(--heading); margin-bottom:5px;">
                 Riwayat Laporan Keuangan
             </h3>
 
-            <p style="color:#5C4A4D; margin:0;">
+            <p style="color:var(--muted); margin:0;">
                 Daftar laporan keuangan yang pernah disimpan.
             </p>
         </div>
@@ -120,7 +120,7 @@
 
                             <br>
 
-                            <span style="color:#5C4A4D;">
+                            <span style="color:var(--muted);">
                                 sampai
                             </span>
 
@@ -135,22 +135,22 @@
                         </td>
 
                         {{-- TOTAL PEMASUKAN --}}
-                        <td style="color:#15803D;">
-                            <strong>
+                        <td>
+                            <strong class="nominal masuk">
                                 Rp{{ number_format($item->total_pemasukan, 0, ',', '.') }}
                             </strong>
                         </td>
 
                         {{-- TOTAL PENGELUARAN --}}
-                        <td style="color:#C0171F;">
-                            <strong>
+                        <td>
+                            <strong class="nominal keluar">
                                 Rp{{ number_format($item->total_pengeluaran, 0, ',', '.') }}
                             </strong>
                         </td>
 
                         {{-- SALDO AKHIR --}}
                         <td>
-                            <strong style="color:#7A1626;">
+                            <strong style="color:var(--heading);">
                                 Rp{{ number_format($item->saldo_akhir, 0, ',', '.') }}
                             </strong>
                         </td>
@@ -165,8 +165,8 @@
                             @if($item->status == 'draft')
 
                                 <span style="
-                                    background:#fef3c7;
-                                    color:#92400e;
+                                    background:var(--surface-2);
+                                    color:var(--heading);
                                     padding:5px 10px;
                                     border-radius:20px;
                                     font-size:12px;
@@ -177,8 +177,8 @@
                             @elseif($item->status == 'selesai')
 
                                 <span style="
-                                    background:#dcfce7;
-                                    color:#166534;
+                                    background:var(--ok-bg);
+                                    color:var(--muted);
                                     padding:5px 10px;
                                     border-radius:20px;
                                     font-size:12px;
@@ -221,7 +221,7 @@
                             style="
                                 text-align:center;
                                 padding:30px;
-                                color:#5C4A4D;
+                                color:var(--muted);
                             ">
 
                             <div style="margin-bottom:10px;">
@@ -230,7 +230,7 @@
 
                             <a href="{{ route('laporan.index') }}"
                                style="
-                                    color:#7A1626;
+                                    color:var(--heading);
                                     font-weight:bold;
                                     text-decoration:none;
                                ">
@@ -251,7 +251,7 @@
     {{-- JUMLAH LAPORAN --}}
     <div style="
         margin-top:20px;
-        color:#5C4A4D;
+        color:var(--muted);
         font-size:14px;
     ">
         Total laporan tersimpan:

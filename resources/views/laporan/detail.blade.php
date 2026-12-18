@@ -6,7 +6,7 @@
 @section('content')
 <style>
     .laporan-detail {
-        color: #1F1416;
+        color: var(--heading);
     }
 
     .laporan-header {
@@ -32,12 +32,12 @@
         border: none;
         cursor: pointer;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .btn-kembali {
-        background: #F3E8E8;
-        color: #7A1626;
+        background: var(--surface-2);
+        color: var(--heading);
     }
 
     .btn-pdf {
@@ -47,26 +47,26 @@
 
     .btn-cetak {
         background: #D4B896;
-        color: #4A1118;
+        color: var(--heading);
     }
 
     .laporan-card {
-        background: white;
-        border: 1px solid #E7DED6;
+        background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 12px;
         padding: 24px;
         margin-bottom: 20px;
     }
 
     .laporan-judul {
-        color: #7A1626;
+        color: var(--heading);
         font-size: 22px;
-        font-weight: 700;
+        font-weight: 800;
         margin-bottom: 8px;
     }
 
     .laporan-subjudul {
-        color: #5C4A4D;
+        color: var(--muted);
         margin-bottom: 20px;
     }
 
@@ -78,18 +78,18 @@
 
     .laporan-info {
         padding: 15px;
-        background: #FAF7F5;
+        background: var(--surface-2);
         border-radius: 8px;
     }
 
     .laporan-info small {
         display: block;
-        color: #5C4A4D;
+        color: var(--muted);
         margin-bottom: 7px;
     }
 
     .laporan-info strong {
-        color: #1F1416;
+        color: var(--heading);
     }
 
     .laporan-ringkasan {
@@ -101,18 +101,18 @@
     .ringkasan-item {
         padding: 18px;
         border-radius: 10px;
-        background: #FBF1F1;
+        background: var(--surface-2);
     }
 
     .ringkasan-item small {
         display: block;
-        color: #5C4A4D;
+        color: var(--muted);
         margin-bottom: 8px;
     }
 
     .ringkasan-item strong {
         font-size: 17px;
-        color: #7A1626;
+        color: var(--heading);
         overflow-wrap: anywhere;
     }
 
@@ -128,7 +128,7 @@
 
     @media print {
         body {
-            background: white !important;
+            background: var(--surface) !important;
         }
 
         .sidebar,
@@ -147,7 +147,7 @@
         }
 
         .laporan-card {
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             box-shadow: none;
             break-inside: avoid;
         }

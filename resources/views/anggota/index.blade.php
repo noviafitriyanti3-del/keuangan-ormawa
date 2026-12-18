@@ -4,231 +4,155 @@
 @section('title', 'Manajemen Anggota')
 @section('page-title', 'Manajemen Anggota')
 
+@section('page-lead', 'Kelola akun Admin, Bendahara, dan Anggota organisasi.')
+
 @section('content')
 
 <style>
     .anggota-page {
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-        color: #171717;
+        color: var(--heading);
     }
 
     .anggota-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
+        margin-bottom: 28px;
     }
 
     .anggota-header h3 {
-        margin: 0 0 6px;
-        color: #171717;
-        font-size: 20px;
-        font-weight: 700;
+        color: var(--heading);
+        font-weight: 800;
+        margin-bottom: 6px;
     }
 
     .anggota-header p {
+        color: var(--muted);
         margin: 0;
-        color: #737373;
-        font-size: 13px;
     }
 
     .btn-maroon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 39px;
-        padding: 0 16px;
-        border: 1px solid #7A1626;
-        border-radius: 7px;
         background: #7A1626;
-        color: #FFFFFF;
-        font-size: 13px;
-        font-weight: 600;
+        color: #fff;
+        border: 1px solid #7A1626;
+        border-radius: 26px;
+        padding: 10px 18px;
+        font-weight: 700;
         text-decoration: none;
-        cursor: pointer;
         transition: .2s;
     }
 
     .btn-maroon:hover {
-        background: #4A1118;
-        border-color: #4A1118;
-        color: #FFFFFF;
+        background: #5d101d;
+        color: #fff;
     }
 
-    .anggota-stat-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 15px;
+    .stat-card {
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: var(--surface-2);
+        height: 100%;
+        transition: .2s;
     }
 
-    .anggota-stat-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        padding: 20px;
-        border: 1px solid #E5E5E5;
-        border-radius: 10px;
-        background: #FFFFFF;
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(64, 21, 28, .08);
+    }
+
+    .stat-card .card-body {
+        padding: 22px;
     }
 
     .stat-label {
-        margin: 0 0 9px;
-        color: #737373;
-        font-size: 12px;
-        font-weight: 500;
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 10px;
     }
 
     .stat-number {
+        font-size: 28px;
+        font-weight: 800;
         margin: 0;
-        color: #171717;
-        font-size: 27px;
-        font-weight: 700;
-        line-height: 1.2;
-    }
-
-    .stat-number.active {
-        color: #15803D;
-    }
-
-    .stat-number.inactive {
-        color: #737373;
+        color: var(--heading);
     }
 
     .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 42px;
-        height: 42px;
-        flex-shrink: 0;
-        border-radius: 9px;
-        font-size: 19px;
-        font-weight: 700;
+        font-size: 21px;
     }
+    .stat-icon .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
     .icon-total {
-        background: #F8E8EB;
-        color: #7A1626;
+        background: var(--surface-2);
+        color: var(--heading);
     }
 
     .icon-active {
-        background: #DCFCE7;
-        color: #15803D;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .icon-inactive {
-        background: #F5F5F5;
-        color: #737373;
+        background: var(--surface-2);
+        color: var(--muted);
     }
 
     .anggota-panel {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 24px;
         overflow: hidden;
-        border: 1px solid #E5E5E5;
-        border-radius: 10px;
-        background: #FFFFFF;
     }
 
-    .anggota-panel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 18px 21px;
-        border-bottom: 1px solid #E5E5E5;
+    .panel-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
     }
 
-    .anggota-panel-header h5 {
+    .panel-header h5 {
+        color: var(--heading);
+        font-weight: 800;
         margin: 0;
-        color: #171717;
-        font-size: 15px;
-        font-weight: 700;
     }
 
-    .anggota-panel-body {
-        padding: 20px;
+    .panel-body {
+        padding: 22px;
     }
 
-    .anggota-search {
-        display: flex;
-        gap: 9px;
-        margin-bottom: 20px;
+    .search-input {
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        padding: 11px 14px;
+        box-shadow: none !important;
     }
 
-    .anggota-search input {
-        flex: 1;
-        min-width: 0;
-        height: 40px;
-        padding: 0 13px;
-        border: 1px solid #D4D4D4;
-        border-radius: 7px;
-        background: #FFFFFF;
-        color: #171717;
-        font-size: 13px;
-        outline: none;
-    }
-
-    .anggota-search input:focus {
+    .search-input:focus {
         border-color: #7A1626;
-        box-shadow: 0 0 0 3px rgba(122, 22, 38, .08);
-    }
-
-    .anggota-search input::placeholder {
-        color: #A3A3A3;
-    }
-
-    .btn-reset {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 40px;
-        padding: 0 13px;
-        border: 1px solid #D4D4D4;
-        border-radius: 7px;
-        background: #FFFFFF;
-        color: #525252;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-    }
-
-    .btn-reset:hover {
-        background: #F5F5F5;
-        color: #171717;
-    }
-
-    .anggota-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
     }
 
     .table-anggota {
-        width: 100%;
-        margin: 0;
-        border-collapse: collapse;
+        margin-bottom: 0;
         white-space: nowrap;
-        font-size: 13px;
     }
 
     .table-anggota thead th {
-        padding: 13px 14px;
-        border-top: 1px solid #E5E5E5;
-        border-bottom: 1px solid #E5E5E5;
-        background: #FAFAFA;
-        color: #525252;
-        font-size: 11px;
-        font-weight: 700;
-        text-align: left;
-        text-transform: uppercase;
-        letter-spacing: .3px;
+        background: var(--surface-2);
+        color: var(--heading);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 15px;
+        border-bottom: 1px solid var(--border);
     }
 
     .table-anggota tbody td {
-        padding: 14px;
-        border-bottom: 1px solid #EEEEEE;
-        color: #525252;
+        padding: 16px 15px;
         vertical-align: middle;
+        border-bottom: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 14px;
     }
 
     .table-anggota tbody tr:last-child td {
@@ -236,164 +160,115 @@
     }
 
     .table-anggota tbody tr:hover {
-        background: #FAFAFA;
-    }
-
-    .anggota-name {
-        color: #262626 !important;
-        font-weight: 600;
-    }
-
-    .anggota-email {
-        color: #737373 !important;
+        background: var(--surface-2);
     }
 
     .badge-role,
     .badge-status {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 10px;
+        display: inline-block;
+        padding: 7px 12px;
         border-radius: 20px;
-        font-size: 11px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 700;
     }
 
     .role-admin {
-        background: #F8E8EB;
-        color: #7A1626;
+        background: var(--surface-2);
+        color: var(--heading);
     }
 
     .role-bendahara {
-        background: #FEF3C7;
-        color: #92400E;
+        background: var(--surface-2);
+        color: var(--muted);
     }
 
     .role-anggota {
-        background: #E0F2FE;
-        color: #075985;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .status-active {
-        background: #DCFCE7;
-        color: #166534;
+        background: var(--ok-bg);
+        color: var(--success);
     }
 
     .status-inactive {
-        background: #F5F5F5;
-        color: #737373;
+        background: var(--surface-2);
+        color: var(--muted);
+    }
+
+    .btn-edit {
+        background: var(--surface-2);
+        border: 1px solid #7A1626;
+        color: var(--heading);
+        border-radius: 7px;
+        padding: 6px 13px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .btn-edit:hover {
+        background: #7A1626;
+        color: #fff;
+    }
+
+    .btn-status {
+        border: 1px solid #dc3545;
+        color: var(--danger);
+        background: var(--surface-2);
+        border-radius: 7px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .btn-status:hover {
+        background: #dc3545;
+        color: #fff;
     }
 
     .action-buttons {
         display: flex;
-        align-items: center;
         justify-content: center;
+        align-items: center;
         gap: 7px;
-    }
-
-    .btn-edit {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 30px;
-        padding: 0 11px;
-        border: 1px solid #D4D4D4;
-        border-radius: 6px;
-        background: #FFFFFF;
-        color: #404040;
-        font-size: 12px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: .2s;
-    }
-
-    .btn-edit:hover {
-        border-color: #7A1626;
-        color: #7A1626;
-    }
-
-    .btn-status {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 30px;
-        padding: 0 10px;
-        border: 1px solid #FECACA;
-        border-radius: 6px;
-        background: #FEF2F2;
-        color: #B91C1C;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: .2s;
-    }
-
-    .btn-status:hover {
-        background: #FEE2E2;
+        flex-wrap: wrap;
     }
 
     .empty-state {
-        padding: 38px 15px !important;
-        color: #737373 !important;
+        padding: 35px 15px !important;
         text-align: center;
-        white-space: normal;
-    }
-
-    .anggota-alert {
-        padding: 12px 15px;
-        border-radius: 7px;
-        font-size: 13px;
+        color: var(--muted) !important;
     }
 
     @media (max-width: 768px) {
         .anggota-header {
-            align-items: flex-start;
+            align-items: flex-start !important;
+            gap: 15px;
             flex-direction: column;
         }
 
         .anggota-header .btn-maroon {
             width: 100%;
+            text-align: center;
         }
 
-        .anggota-stat-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .anggota-panel-body {
+        .panel-body {
             padding: 14px;
         }
 
-        .anggota-panel-header {
+        .stat-card .card-body {
             padding: 16px;
-        }
-    }
-
-    @media (max-width: 480px) {
-        .anggota-search {
-            flex-wrap: wrap;
-        }
-
-        .anggota-search input {
-            flex-basis: 100%;
-        }
-
-        .anggota-search .btn-maroon,
-        .anggota-search .btn-reset {
-            flex: 1;
-        }
-
-        .stat-number {
-            font-size: 24px;
         }
     }
 </style>
 
-<div class="anggota-page">
+<div class="container-fluid anggota-page">
 
     {{-- HEADER --}}
-    <div class="anggota-header">
+    <div class="anggota-header d-flex justify-content-end">
         <div>
-            <h3>Manajemen Anggota</h3>
-            <p>Kelola akun Admin, Bendahara, dan Anggota organisasi.</p>
         </div>
 
         <a href="{{ route('anggota.create') }}" class="btn-maroon">
@@ -403,22 +278,22 @@
 
     {{-- NOTIFIKASI --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show anggota-alert" role="alert">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show anggota-alert" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
             {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger anggota-alert">
-            <ul class="mb-0 ps-3">
+        <div class="alert alert-danger">
+            <ul class="mb-0">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -427,72 +302,93 @@
     @endif
 
     {{-- STATISTIK --}}
-    <div class="anggota-stat-grid">
+    <div class="row g-3 mb-4">
 
-        <div class="anggota-stat-card">
-            <div>
-                <p class="stat-label">Total Pengguna</p>
-                <h3 class="stat-number">{{ $anggota->count() }}</h3>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="stat-label">Total Pengguna</p>
+                            <h3 class="stat-number">{{ $anggota->count() }}</h3>
+                        </div>
+                        <div class="stat-icon icon-total"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg></div>
+                    </div>
+                </div>
             </div>
-            <div class="stat-icon icon-total">U</div>
         </div>
 
-        <div class="anggota-stat-card">
-            <div>
-                <p class="stat-label">Pengguna Aktif</p>
-                <h3 class="stat-number active">
-                    {{ $anggota->where('status_aktif', true)->count() }}
-                </h3>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="stat-label">Pengguna Aktif</p>
+                            <h3 class="stat-number text-success">
+                                {{ $anggota->where('status_aktif', true)->count() }}
+                            </h3>
+                        </div>
+                        <div class="stat-icon icon-active"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg></div>
+                    </div>
+                </div>
             </div>
-            <div class="stat-icon icon-active">✓</div>
         </div>
 
-        <div class="anggota-stat-card">
-            <div>
-                <p class="stat-label">Pengguna Nonaktif</p>
-                <h3 class="stat-number inactive">
-                    {{ $anggota->where('status_aktif', false)->count() }}
-                </h3>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="stat-label">Pengguna Nonaktif</p>
+                            <h3 class="stat-number text-secondary">
+                                {{ $anggota->where('status_aktif', false)->count() }}
+                            </h3>
+                        </div>
+                        <div class="stat-icon icon-inactive"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></div>
+                    </div>
+                </div>
             </div>
-            <div class="stat-icon icon-inactive">○</div>
         </div>
 
     </div>
 
-    {{-- DAFTAR PENGGUNA --}}
+    {{-- TABEL ANGGOTA --}}
     <div class="anggota-panel">
 
-        <div class="anggota-panel-header">
+        <div class="panel-header">
             <h5>Daftar Pengguna</h5>
         </div>
 
-        <div class="anggota-panel-body">
+        <div class="panel-body">
 
             {{-- PENCARIAN --}}
-            <form method="GET" action="{{ route('anggota.index') }}" class="anggota-search">
+            <form method="GET" action="{{ route('anggota.index') }}" class="mb-4">
+                <div class="input-group">
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ $search }}"
+                        class="form-control search-input"
+                        placeholder="Cari nama, email, atau peran..."
+                    >
 
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ $search }}"
-                    placeholder="Cari nama, email, atau peran..."
-                >
+                    <button type="submit" class="btn-maroon ms-2">
+                        Cari
+                    </button>
 
-                <button type="submit" class="btn-maroon">
-                    Cari
-                </button>
-
-                @if($search !== '')
-                    <a href="{{ route('anggota.index') }}" class="btn-reset">
-                        Reset
-                    </a>
-                @endif
-
+                    @if($search !== '')
+                        <a href="{{ route('anggota.index') }}"
+                           class="btn btn-outline-secondary ms-2"
+                           style="border-radius: 26px;">
+                            Reset
+                        </a>
+                    @endif
+                </div>
             </form>
 
             {{-- TABEL --}}
-            <div class="anggota-table-wrapper">
-                <table class="table-anggota">
+            <div class="table-responsive">
+                <table class="table table-anggota align-middle">
 
                     <thead>
                         <tr>
@@ -501,7 +397,7 @@
                             <th>Email</th>
                             <th>Peran</th>
                             <th>Status</th>
-                            <th style="text-align:center;">Aksi</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
 
@@ -510,13 +406,11 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
 
-                                <td class="anggota-name">
+                                <td class="fw-semibold">
                                     {{ $item->name }}
                                 </td>
 
-                                <td class="anggota-email">
-                                    {{ $item->email }}
-                                </td>
+                                <td>{{ $item->email }}</td>
 
                                 <td>
                                     @if($item->role == 'admin')
@@ -549,19 +443,15 @@
                                 <td>
                                     <div class="action-buttons">
 
-                                        <a
-                                            href="{{ route('anggota.edit', $item->id) }}"
-                                            class="btn-edit"
-                                        >
+                                        <a href="{{ route('anggota.edit', $item->id) }}"
+                                           class="btn-edit">
                                             Edit
                                         </a>
 
                                         @if($item->id != auth()->id())
-                                            <form
-                                                action="{{ route('anggota.status', $item->id) }}"
-                                                method="POST"
-                                                onsubmit="return confirm('Yakin ingin mengubah status pengguna ini?')"
-                                            >
+                                            <form action="{{ route('anggota.status', $item->id) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Yakin ingin mengubah status pengguna ini?')">
                                                 @csrf
                                                 @method('PATCH')
 
