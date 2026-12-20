@@ -50,4 +50,23 @@ class Laporan extends Model
     {
         return $this->belongsTo(Kas::class, 'kas_id');
     }
+
+    public function getTransaksiAttribute()
+    {
+        $query = Transaksi::with(['kas', 'kategori', 'user'])
+            ->whereBetween('tanggal', [
+                $this->periode_mulai,
+                $this->periode_selesai,
+            ]);
+
+        if ($this->kas_id) {
+            $query->where('kas_id', $this->kas_id);
+        }
+
+        if ($this->kegiatan_id) {
+            $query->where('kegiatan_id', $this->kegiatan_id);
+        }
+
+        return $query->orderBy('tanggal')->get();
+    }
 }

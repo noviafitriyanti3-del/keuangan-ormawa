@@ -36,7 +36,7 @@ Route::middleware(['auth'])->group(function () {
     // ----------------------------------------------
     Route::middleware('role:bendahara')->group(function () {
         Route::resource('transaksi', TransaksiController::class)->except(['index', 'show']);
-        Route::resource('kas', KasController::class)->except(['index', 'show']);
+        Route::resource('kas', KasController::class)->except(['index', 'show'])->parameters(['kas' => 'kas']);
         Route::resource('kategori', KategoriController::class)->except(['index', 'show']);
     });
 

@@ -279,9 +279,12 @@ class TransaksiController extends Controller
             ]);
         }
 
-        $kas = Kas::where('status_aktif', true)
-            ->orWhere('id', $transaksi->kas_id)
-            ->findOrFail($validated['kas_id']);
+        $kas = Kas::where(function ($query) use ($transaksi) {
+            $query->where('status_aktif', true)
+                ->orWhere('id', $transaksi->kas_id);
+        })
+        ->whereKey($validated['kas_id'])
+        ->firstOrFail();
 
         $saldoSaatIni = (float) $kas->saldo_awal
             + (float) $kas->transaksi()

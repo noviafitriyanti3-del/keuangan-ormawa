@@ -39,27 +39,6 @@ class AnggotaTest extends TestCase
         ], $override);
     }
 
-    class AnggotaTest extends TestCase
-    {
-        // Pengujian-pengujian yang sudah ada...
-
-        public function test_pengguna_nonaktif_yang_sudah_login_dikeluarkan_dari_dashboard(): void
-        {
-            $user = User::factory()->create([
-                'role' => 'anggota',
-                'status_aktif' => false,
-            ]);
-
-            $response = $this->actingAs($user)
-                ->get(route('dashboard'));
-
-            $response->assertRedirect(route('login'));
-            $response->assertSessionHasErrors('email');
-
-            $this->assertGuest();
-        }
-    }
-
     // ---------------- Daftar ----------------
 
     public function test_admin_dapat_melihat_daftar_anggota(): void
@@ -303,7 +282,7 @@ class AnggotaTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $target->id]);
     }
 
-        public function test_pengguna_nonaktif_yang_sudah_login_dikeluarkan_dari_dashboard(): void
+    public function test_pengguna_nonaktif_yang_sudah_login_dikeluarkan_dari_dashboard(): void
     {
         $user = User::factory()->create([
             'role' => 'anggota',
@@ -316,7 +295,7 @@ class AnggotaTest extends TestCase
         $response->assertRedirect(route('login'));
         $response->assertSessionHasErrors('email');
 
-               $this->assertGuest();
+        $this->assertGuest();
     }
 
     public function test_admin_dapat_mencari_anggota_berdasarkan_nama_email_dan_role(): void

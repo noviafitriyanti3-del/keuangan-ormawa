@@ -278,6 +278,39 @@
 
     </table>
 
+    {{-- RINCIAN TRANSAKSI --}}
+    <h3>Rincian Transaksi</h3>
+
+    <table class="ringkasan">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Kategori</th>
+                <th>Sumber / Tujuan</th>
+                <th>Keterangan</th>
+                <th>Jumlah</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($laporan->transaksi as $transaksi)
+                <tr>
+                    <td>{{ \Carbon\Carbon::parse($transaksi->tanggal)->format('d-m-Y') }}</td>
+                    <td>{{ ucfirst($transaksi->jenis) }}</td>
+                    <td>{{ $transaksi->kategori->nama_kategori ?? '-' }}</td>
+                    <td>{{ $transaksi->sumber_atau_tujuan ?? '-' }}</td>
+                    <td>{{ $transaksi->keterangan ?? '-' }}</td>
+                    <td>Rp{{ number_format($transaksi->jumlah, 0, ',', '.') }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6" style="text-align: center;">
+                        Tidak ada transaksi pada periode ini.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 
     {{-- CATATAN --}}
     <div class="catatan">
