@@ -123,9 +123,14 @@
             .shell { margin-left: 0; padding: 12px 12px 90px; }
             .panel { padding: 16px; }
             .table { min-width: 640px; }
-            .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; overflow-x: auto; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
-            .bottom-nav a, .bottom-nav button { flex: 1 0 74px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; font-size: 11px; color: var(--muted); text-decoration: none; cursor: pointer; }
-            .bottom-nav a.active { color: var(--link); background: var(--surface-2); }
+            .topbar .avatar { display: none; }
+            .bottom-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 150; background: var(--surface); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
+            .bottom-nav a, .bottom-nav button, .bottom-nav summary { flex: 1; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; font-size: 11px; color: var(--muted); text-decoration: none; cursor: pointer; list-style: none; }
+            .bottom-nav summary::-webkit-details-marker { display: none; }
+            .bottom-nav a.active, .bottom-nav summary.active, .bottom-nav details[open] summary { color: var(--link); background: var(--surface-2); }
+            .bottom-nav details { flex: 1; display: flex; }
+            .lainnya-menu { position: absolute; right: 8px; bottom: calc(100% + 8px); width: 200px; max-height: 70vh; overflow-y: auto; padding: 6px; border-radius: 16px; background: var(--bg); border: 1px solid var(--border); box-shadow: 0 12px 32px var(--bayang); }
+            .lainnya-menu a, .lainnya-menu button { width: 100%; min-height: 44px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
         }
 
         /* Animasi masuk dan keluar halaman (ringan) */
@@ -193,6 +198,7 @@
         .kartu-masuk::after { background: radial-gradient(circle, rgba(22,163,74,.28), transparent 70%); }
         .kartu-keluar::after { background: radial-gradient(circle, rgba(220,38,38,.26), transparent 70%); }
     .bottom-icon .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto; }
+        @media (min-width: 640px) and (max-height: 700px) { .rail { gap: 2px; padding-block: 8px; } .menu { gap: 0; } .rail a.item, .rail button.item { height: 34px; } .rail .brand { margin-bottom: 0; } }
     </style>
 </head>
 
@@ -372,102 +378,38 @@
 {{-- ================= MOBILE BOTTOM NAVIGATION ================= --}}
 
 <nav class="bottom-nav" aria-label="Menu utama">
-
-    {{-- Dashboard --}}
-    <a href="{{ route('dashboard') }}"
-       class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-
-        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span>
-        <span>Beranda</span>
-
-    </a>
-
-    {{-- Transaksi --}}
-    <a href="{{ route('transaksi.index') }}"
-       class="{{ request()->routeIs('transaksi.*') ? 'active' : '' }}">
-
-        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></svg></span>
-        <span>Transaksi</span>
-
-    </a>
-
-    {{-- Kas --}}
-    <a href="{{ route('kas.index') }}"
-       class="{{ request()->routeIs('kas.*') ? 'active' : '' }}">
-
-        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M17 14h.01"/></svg></span>
-        <span>Kas</span>
-
-    </a>
-
-    {{-- Laporan --}}
-    <a href="{{ route('laporan.index') }}"
-       class="{{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-
-        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-        <span>Laporan</span>
-
-    </a>
-
-    {{-- Kategori dan kegiatan --}}
-    @if($canManageFinance)
-
-        <a href="{{ route('kategori.index') }}"
-           class="{{ request()->routeIs('kategori.*') ? 'active' : '' }}">
-
-            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-            <span>Kategori</span>
-
+    @foreach([
+        ['dashboard', 'dashboard', 'Beranda', 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z'],
+        ['transaksi.index', 'transaksi.*', 'Transaksi', 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7'],
+        ['kas.index', 'kas.*', 'Kas', 'M3 7a2 2 0 0 1 2-2h14v4M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2zM17 14h.01'],
+        ['laporan.index', 'laporan.*', 'Laporan', 'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+    ] as [$rute, $pola, $label, $ikon])
+        <a href="{{ route($rute) }}" class="{{ request()->routeIs($pola) ? 'active' : '' }}">
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $ikon }}"/></svg></span>
+            <span>{{ $label }}</span>
         </a>
+    @endforeach
 
-        <a href="{{ route('kegiatan.index') }}"
-           class="{{ request()->routeIs('kegiatan.*') ? 'active' : '' }}">
-
-            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
-            <span>Kegiatan</span>
-
-        </a>
-
-    @endif
-
-    {{-- Anggota --}}
-    @if($isAdmin)
-
-        <a href="{{ route('anggota.index') }}"
-           class="{{ request()->routeIs('anggota.*') ? 'active' : '' }}">
-
-            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M18 15a7 7 0 0 1 4 6"/></svg></span>
-            <span>Anggota</span>
-
-        </a>
-
-    @endif
-
-    {{-- Notifikasi --}}
-    <a href="{{ route('notifikasi.index') }}"
-       class="{{ request()->routeIs('notifikasi.*') ? 'active' : '' }}">
-
-        <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg></span>
-        <span>Notifikasi</span>
-
-    </a>
-
-    {{-- Logout --}}
-    <form method="POST"
-          action="{{ route('logout') }}"
-          style="display:flex; flex:1 0 74px;">
-
-        @csrf
-
-        <button type="submit">
-
-            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
-            <span>Keluar</span>
-
-        </button>
-
-    </form>
-
+    <details>
+        <summary class="{{ request()->routeIs('kategori.*', 'kegiatan.*', 'anggota.*', 'notifikasi.*') ? 'active' : '' }}">
+            <span class="bottom-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span>
+            <span>Lainnya</span>
+        </summary>
+        <div class="lainnya-menu">
+            @if($canManageFinance)
+                <a href="{{ route('kategori.index') }}">Kategori</a>
+                <a href="{{ route('kegiatan.index') }}">Kegiatan</a>
+            @endif
+            @if($isAdmin)
+                <a href="{{ route('anggota.index') }}">Anggota</a>
+            @endif
+            <a href="{{ route('notifikasi.index') }}">Notifikasi</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">Keluar</button>
+            </form>
+        </div>
+    </details>
 </nav>
 
 @else

@@ -214,9 +214,9 @@ class LaporanController extends Controller
             'user_id' => auth()->id(),
             'kas_id' => $kasTerpilih,
             'judul_laporan' => 'Laporan Keuangan ' .
-                date('d-m-Y', strtotime($tanggalMulai)) .
+                Carbon::parse($tanggalMulai)->locale('id')->translatedFormat('d M Y') .
                 ' s/d ' .
-                date('d-m-Y', strtotime($tanggalAkhir)),
+                Carbon::parse($tanggalAkhir)->locale('id')->translatedFormat('d M Y'),
             'periode_mulai' => $tanggalMulai,
             'periode_selesai' => $tanggalAkhir,
             'saldo_awal' => $saldoAwal,

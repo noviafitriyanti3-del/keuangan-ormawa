@@ -86,4 +86,4 @@
 
 </div>
 
-@endsection
+<style>@media (max-width:768px){table{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto;white-space:nowrap} a[href*=create]{white-space:nowrap;flex-shrink:0}}</style>@endsection

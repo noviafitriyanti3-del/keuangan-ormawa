@@ -188,14 +188,14 @@
         <tr>
             <td>Periode Mulai</td>
             <td>
-                {{ \Carbon\Carbon::parse($laporan->periode_mulai)->format('d-m-Y') }}
+                {{ \Carbon\Carbon::parse($laporan->periode_mulai)->locale('id')->translatedFormat('d M Y') }}
             </td>
         </tr>
 
         <tr>
             <td>Periode Selesai</td>
             <td>
-                {{ \Carbon\Carbon::parse($laporan->periode_selesai)->format('d-m-Y') }}
+                {{ \Carbon\Carbon::parse($laporan->periode_selesai)->locale('id')->translatedFormat('d M Y') }}
             </td>
         </tr>
 
@@ -217,7 +217,7 @@
             <td>Tanggal Dibuat</td>
             <td>
                 {{ $laporan->created_at
-                    ? $laporan->created_at->format('d-m-Y H:i')
+                    ? $laporan->created_at->locale('id')->translatedFormat('d M Y H:i')
                     : '-' }}
             </td>
         </tr>
@@ -295,7 +295,7 @@
         <tbody>
             @forelse ($laporan->transaksi as $transaksi)
                 <tr>
-                    <td>{{ \Carbon\Carbon::parse($transaksi->tanggal)->format('d-m-Y') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($transaksi->tanggal)->locale('id')->translatedFormat('d M Y') }}</td>
                     <td>{{ ucfirst($transaksi->jenis) }}</td>
                     <td>{{ $transaksi->kategori->nama_kategori ?? '-' }}</td>
                     <td>{{ $transaksi->sumber_atau_tujuan ?? '-' }}</td>
@@ -361,7 +361,7 @@
     <div class="footer">
 
         Sistem Informasi Keuangan Ormawa |
-        Dicetak pada {{ date('d-m-Y H:i') }}
+        Dicetak pada {{ now()->locale('id')->translatedFormat('d M Y H:i') }}
 
     </div>
 

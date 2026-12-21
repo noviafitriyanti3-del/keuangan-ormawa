@@ -200,20 +200,20 @@
             <div class="laporan-info">
                 <small>Periode Mulai</small>
                 <strong>
-                    {{ \Carbon\Carbon::parse($laporan->periode_mulai)->format('d-m-Y') }}
+                    {{ \Carbon\Carbon::parse($laporan->periode_mulai)->locale('id')->translatedFormat('d M Y') }}
                 </strong>
             </div>
 
             <div class="laporan-info">
                 <small>Periode Selesai</small>
                 <strong>
-                    {{ \Carbon\Carbon::parse($laporan->periode_selesai)->format('d-m-Y') }}
+                    {{ \Carbon\Carbon::parse($laporan->periode_selesai)->locale('id')->translatedFormat('d M Y') }}
                 </strong>
             </div>
 
             <div class="laporan-info">
                 <small>Kas</small>
-                <strong>{{ $laporan->kas->nama_kas ?? '-' }}</strong>
+                <strong>{{ $laporan->kas->nama_kas ?? 'Semua Kas' }}</strong>
             </div>
 
             <div class="laporan-info">
@@ -230,7 +230,7 @@
                 <small>Tanggal Dibuat</small>
                 <strong>
                     {{ $laporan->created_at
-                        ? $laporan->created_at->format('d-m-Y H:i')
+                        ? $laporan->created_at->locale('id')->translatedFormat('d M Y H:i')
                         : '-' }}
                 </strong>
             </div>

@@ -7,17 +7,7 @@
 @section('content')
 
 {{-- NOTIFIKASI BERHASIL --}}
-@if(session('success'))
-    <div class="panel" style="
-        background:var(--ok-bg);
-        color:var(--muted);
-        padding:15px;
-        margin-bottom:20px;
-        border-radius:10px;
-    ">
-        {{ session('success') }}
-    </div>
-@endif
+
 
 {{-- NOTIFIKASI ERROR --}}
 @if($errors->any())
@@ -116,7 +106,7 @@
 
                         {{-- PERIODE --}}
                         <td>
-                            {{ \Carbon\Carbon::parse($item->periode_mulai)->format('d-m-Y') }}
+                            {{ \Carbon\Carbon::parse($item->periode_mulai)->locale('id')->translatedFormat('d M Y') }}
 
                             <br>
 
@@ -126,7 +116,7 @@
 
                             <br>
 
-                            {{ \Carbon\Carbon::parse($item->periode_selesai)->format('d-m-Y') }}
+                            {{ \Carbon\Carbon::parse($item->periode_selesai)->locale('id')->translatedFormat('d M Y') }}
                         </td>
 
                         {{-- KAS --}}
@@ -260,4 +250,5 @@
 
 </div>
 
+<style>/* kolom-periode */ table td:nth-child(3) { min-width: 130px; }</style>
 @endsection
