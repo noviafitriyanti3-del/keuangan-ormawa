@@ -65,6 +65,9 @@
 
     @media (max-width: 1100px) { .dash { grid-template-columns: 1fr 1fr; } .wallet { grid-column: 1 / -1; grid-row: auto; } }
     @media (max-width: 639px) { .dash { grid-template-columns: minmax(0,1fr); } .saldo { grid-column: auto; } }
+    .bantu { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--border); pointer-events: none; }
+    .bantu span { position: absolute; left: 0; bottom: 2px; font-size: 11px; color: var(--muted); }
+    .atm.depan .atas > span:last-child { display: none; }
 </style>
 
 <div class="dash">
@@ -75,7 +78,11 @@
                 <h3>Total Saldo</h3>
                 <span class="big" data-hitung="{{ (float) $totalSaldoKas }}">{{ $rp($totalSaldoKas) }}</span>
                 @if($perubahan !== null)
-                    <span class="naik-turun" style="color:var({{ $perubahan >= 0 ? '--success' : '--danger' }});">{{ $perubahan >= 0 ? '↑' : '↓' }} {{ number_format(abs($perubahan), 1, ',', '.') }}% dari bulan lalu</span>
+                    @if(round($perubahan, 1) == 0)
+                        <span class="naik-turun text-muted">0,0% dari bulan lalu</span>
+                    @else
+                        <span class="naik-turun" style="color:var({{ $perubahan > 0 ? '--success' : '--danger' }});">{{ $perubahan > 0 ? '↑' : '↓' }} {{ number_format(abs($perubahan), 1, ',', '.') }}% dari bulan lalu</span>
+                    @endif
                 @endif
             </div>
             <div class="tabs" role="group" aria-label="Rentang grafik">
@@ -103,7 +110,7 @@
         @if($daftarKas->isEmpty())
             <p class="text-muted mt-3">Belum ada kas.</p>
         @else
-            <div class="tumpuk" style="height:{{ 154 + min($daftarKas->count() - 1, 2) * 30 }}px;">
+            <div class="tumpuk" style="height:{{ 154 + min($daftarKas->count() - 1, 2) * 44 }}px;">
                 @foreach($daftarKas as $kas)
                     <button type="button" class="atm">
                         <span class="atas"><span>{{ $kas->nama_kas }}</span><span>{{ $rp($kas->saldo) }}</span></span>
@@ -124,7 +131,7 @@
         <div class="head"><h3>Transaksi Terbaru</h3><a href="{{ route('transaksi.index') }}" class="link">Lihat semua</a></div>
         @forelse($transaksiTerbaru as $item)
             <a href="{{ route('transaksi.show', $item->id) }}" class="trx">
-                <div>{{ $item->keterangan ?: ($item->kategori->nama_kategori ?? '-') }}<small>{{ $item->tanggal->format('d-m-Y') }}</small></div>
+                <div>{{ $item->keterangan ?: ($item->kategori->nama_kategori ?? '-') }}<small>{{ $item->tanggal->locale('id')->translatedFormat('d M Y') }}</small></div>
                 <span class="trx-nilai">
                     <strong class="nominal {{ $item->jenis === 'pemasukan' ? 'masuk' : 'keluar' }}">{{ $item->jenis === 'pemasukan' ? '+' : '-' }}{{ $rp($item->jumlah) }}</strong>
                     <em class="trx-jenis {{ $item->jenis === 'pemasukan' ? 'masuk' : 'keluar' }}">{{ $item->jenis === 'pemasukan' ? 'Uang Masuk' : 'Uang Keluar' }}</em>
@@ -196,6 +203,8 @@
         data = seri.filter(s => new Date(s[0] + 'T00:00:00') >= batas);
         const nilai = data.map(d => d[1]), max = Math.max(...nilai), min = Math.min(0, ...nilai), lebar = (max - min) || 1;
         xy = data.map((d, i) => [i / Math.max(1, data.length - 1) * 1000, 190 - (d[1] - min) / lebar * 130]);
+        kotak.querySelectorAll('.bantu').forEach(e => e.remove());
+        [...new Set([min, (min + max) / 2, max])].forEach(v => kotak.insertAdjacentHTML('afterbegin', '<div class="bantu" style="top:' + (190 - (v - min) / lebar * 130) / 2 + '%"><span>' + rp(v) + '</span></div>'));
         const garis = 'M' + xy.map(p => p.join(',')).join('L');
         kotak.querySelector('.garis').setAttribute('d', garis);
         kotak.querySelector('.area').setAttribute('d', garis + 'L1000,200L0,200Z');
@@ -218,8 +227,9 @@
     function batang(jenis) {
         const max = Math.max(1, ...bulan.map(b => b[jenis]));
         kolom.forEach((k, i) => {
-            k.querySelector('span').textContent = bulan[i][jenis] ? (bulan[i][jenis] / 1000).toLocaleString('id-ID') + 'rb' : '';
-            k.querySelector('i').style.height = Math.max(3, bulan[i][jenis] / max * 130) + 'px';
+            k.querySelector('span').textContent = bulan[i][jenis] ? (bulan[i][jenis] / 1000).toLocaleString('id-ID') + 'rb' : '0';
+            k.querySelector('i').style.height = bulan[i][jenis] > 0 ? Math.max(3, bulan[i][jenis] / max * 130) + 'px' : '0px';
+            k.querySelector('i').style.borderTopWidth = bulan[i][jenis] > 0 ? '3px' : '1px';
         });
         document.getElementById('judulBatang').textContent = (jenis === 'pemasukan' ? 'Pemasukan ' : 'Pengeluaran ') + namaBulan;
         document.getElementById('nilaiBatang').textContent = rp(bulan[bulan.length - 1][jenis]);
@@ -233,8 +243,9 @@
     // Tumpukan kartu kas: klik kartu untuk membawanya ke depan
     let urut = [...document.querySelectorAll('.atm')];
     const susun = () => urut.forEach((k, i) => {
-        const tingkat = Math.min(i, 2), dasar = Math.min(urut.length - 1, 2) * 30;
-        k.style.top = dasar - tingkat * 30 + 'px';
+        const tingkat = Math.min(i, 2), dasar = Math.min(urut.length - 1, 2) * 44;
+        k.style.top = dasar - tingkat * 44 + 'px';
+        k.classList.toggle('depan', i === 0);
         k.style.transform = 'scale(' + (1 - tingkat * .06) + ')';
         k.style.zIndex = urut.length - i;
         k.style.visibility = i > 2 ? 'hidden' : 'visible';
