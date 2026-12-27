@@ -4,14 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Kas;
 use App\Models\Transaksi;
-use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use App\Models\Laporan;
 use App\Models\Kegiatan;
 use App\Services\NotifikasiService;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class LaporanController extends Controller
 {
@@ -28,10 +26,13 @@ class LaporanController extends Controller
         ]);
 
         $jenisPeriode = $request->jenis_periode ?? 'bulanan';
-        $kegiatanTerpilih = $jenisPeriode === 'kegiatan' ? $request->kegiatan_id : null;
+
+        $kegiatanTerpilih = $jenisPeriode === 'kegiatan'
+            ? $request->kegiatan_id
+            : null;
+
         $daftarKegiatan = Kegiatan::orderBy('nama_kegiatan')->get();
 
-        // Periode default: bulan berjalan
         $tanggalMulai = $request->tanggal_mulai
             ?? now()->startOfMonth()->toDateString();
 
@@ -40,10 +41,9 @@ class LaporanController extends Controller
 
         $kasTerpilih = $request->kas_id;
 
-        // Mengambil daftar kas
         $daftarKas = Kas::orderBy('nama_kas')->get();
 
-        // Menghitung saldo awal pada awal periode laporan
+        // Menghitung saldo awal
         $querySaldoAwal = Kas::query();
 
         if ($kasTerpilih) {
@@ -52,7 +52,9 @@ class LaporanController extends Controller
 
         $saldoAwal = (float) $querySaldoAwal->sum('saldo_awal');
 
-        $querySebelumnya = Transaksi::where('tanggal', '<', $tanggalMulai);
+        // Menghitung transaksi sebelum periode laporan
+        $querySebelumnya = Transaksi::query()
+            ->whereDate('tanggal', '<', $tanggalMulai);
 
         if ($kasTerpilih) {
             $querySebelumnya->where('kas_id', $kasTerpilih);
@@ -66,16 +68,14 @@ class LaporanController extends Controller
             ->where('jenis', 'pengeluaran')
             ->sum('jumlah');
 
-        // Mengambil transaksi pada periode yang dipilih
+        // Mengambil transaksi dalam periode laporan
         $queryTransaksi = Transaksi::with([
             'kas',
             'kategori',
             'user',
         ])
-            ->whereBetween('tanggal', [
-                $tanggalMulai,
-                $tanggalAkhir
-            ]);
+            ->whereDate('tanggal', '>=', $tanggalMulai)
+            ->whereDate('tanggal', '<=', $tanggalAkhir);
 
         if ($kasTerpilih) {
             $queryTransaksi->where('kas_id', $kasTerpilih);
@@ -89,15 +89,17 @@ class LaporanController extends Controller
             ->orderBy('tanggal')
             ->get();
 
-        // Menghitung pemasukan dan pengeluaran
+        // Menghitung total pemasukan
         $totalPemasukan = (float) (clone $queryTransaksi)
             ->where('jenis', 'pemasukan')
             ->sum('jumlah');
 
+        // Menghitung total pengeluaran
         $totalPengeluaran = (float) (clone $queryTransaksi)
             ->where('jenis', 'pengeluaran')
             ->sum('jumlah');
 
+        // Menghitung saldo akhir
         $saldoAkhir = $saldoAwal
             + $totalPemasukan
             - $totalPengeluaran;
@@ -111,9 +113,7 @@ class LaporanController extends Controller
                 return [
                     'nama_kategori' => $pertama->kategori->nama_kategori
                         ?? 'Tanpa Kategori',
-
                     'jenis' => $pertama->jenis,
-
                     'total' => (float) $items->sum('jumlah'),
                 ];
             })
@@ -148,7 +148,10 @@ class LaporanController extends Controller
             'kegiatan_id.required_if' => 'Pilih kegiatan untuk laporan per kegiatan.',
         ]);
 
-        $kegiatanTerpilih = $request->jenis_periode === 'kegiatan' ? $request->kegiatan_id : null;
+        $kegiatanTerpilih = $request->jenis_periode === 'kegiatan'
+            ? $request->kegiatan_id
+            : null;
+
         $tanggalMulai = $request->tanggal_mulai;
         $tanggalAkhir = $request->tanggal_akhir;
         $kasTerpilih = $request->kas_id;
@@ -162,12 +165,9 @@ class LaporanController extends Controller
 
         $saldoAwal = (float) $queryKas->sum('saldo_awal');
 
-        // Menghitung transaksi sebelum periode laporan
-        $transaksiSebelumnya = Transaksi::where(
-            'tanggal',
-            '<',
-            $tanggalMulai
-        );
+        // Menghitung transaksi sebelum periode
+        $transaksiSebelumnya = Transaksi::query()
+            ->whereDate('tanggal', '<', $tanggalMulai);
 
         if ($kasTerpilih) {
             $transaksiSebelumnya->where('kas_id', $kasTerpilih);
@@ -182,10 +182,9 @@ class LaporanController extends Controller
             ->sum('jumlah');
 
         // Mengambil transaksi sesuai periode
-        $queryTransaksi = Transaksi::whereBetween('tanggal', [
-            $tanggalMulai,
-            $tanggalAkhir
-        ]);
+        $queryTransaksi = Transaksi::query()
+            ->whereDate('tanggal', '>=', $tanggalMulai)
+            ->whereDate('tanggal', '<=', $tanggalAkhir);
 
         if ($kasTerpilih) {
             $queryTransaksi->where('kas_id', $kasTerpilih);
@@ -195,14 +194,17 @@ class LaporanController extends Controller
             $queryTransaksi->where('kegiatan_id', $kegiatanTerpilih);
         }
 
+        // Menghitung pemasukan
         $totalPemasukan = (float) (clone $queryTransaksi)
             ->where('jenis', 'pemasukan')
             ->sum('jumlah');
 
+        // Menghitung pengeluaran
         $totalPengeluaran = (float) (clone $queryTransaksi)
             ->where('jenis', 'pengeluaran')
             ->sum('jumlah');
 
+        // Menghitung saldo akhir
         $saldoAkhir = $saldoAwal
             + $totalPemasukan
             - $totalPengeluaran;
@@ -213,10 +215,12 @@ class LaporanController extends Controller
             'kegiatan_id' => $kegiatanTerpilih,
             'user_id' => auth()->id(),
             'kas_id' => $kasTerpilih,
+
             'judul_laporan' => 'Laporan Keuangan ' .
                 Carbon::parse($tanggalMulai)->locale('id')->translatedFormat('d M Y') .
                 ' s/d ' .
                 Carbon::parse($tanggalAkhir)->locale('id')->translatedFormat('d M Y'),
+
             'periode_mulai' => $tanggalMulai,
             'periode_selesai' => $tanggalAkhir,
             'saldo_awal' => $saldoAwal,
@@ -226,7 +230,7 @@ class LaporanController extends Controller
             'status' => 'draft',
         ]);
 
-        // FR-31: beri tahu pengguna lain bahwa laporan tersedia
+        // Mengirim notifikasi kepada pengguna lain
         NotifikasiService::kirimKePenggunaLain(
             'Laporan Baru Tersedia',
             $laporan->judul_laporan . ' telah dibuat.',

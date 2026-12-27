@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -11,6 +10,7 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\KegiatanController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransaksiController;
 
 // ==================================================
@@ -28,30 +28,59 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
 
     // ----------------------------------------------
-    // BENDAHARA: kelola transaksi, kas, dan kategori
+    // PROFIL: SEMUA PENGGUNA YANG SUDAH LOGIN
     // ----------------------------------------------
+
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
+
+    // ----------------------------------------------
+    // BENDAHARA: KELOLA TRANSAKSI, KAS, DAN KATEGORI
+    // ----------------------------------------------
+
     Route::middleware('role:bendahara')->group(function () {
-        Route::resource('transaksi', TransaksiController::class)->except(['index', 'show']);
-        Route::resource('kas', KasController::class)->except(['index', 'show'])->parameters(['kas' => 'kas']);
-        Route::resource('kategori', KategoriController::class)->except(['index', 'show']);
+
+        Route::resource('transaksi', TransaksiController::class)
+            ->except(['index', 'show']);
+
+        Route::resource('kas', KasController::class)
+            ->except(['index', 'show'])
+            ->parameters(['kas' => 'kas']);
+
+        Route::resource('kategori', KategoriController::class)
+            ->except(['index', 'show']);
     });
 
     // ----------------------------------------------
-    // ADMIN: kelola anggota
+    // ADMIN: KELOLA ANGGOTA
     // ----------------------------------------------
+
     Route::middleware('role:admin')->group(function () {
+
         Route::patch('/anggota/{id}/status', [AnggotaController::class, 'toggleStatus'])
             ->name('anggota.status');
 
-        Route::resource('anggota', AnggotaController::class)->except(['show', 'destroy']);
+        Route::resource('anggota', AnggotaController::class)
+            ->except(['show', 'destroy']);
     });
 
     // ----------------------------------------------
-    // ADMIN dan BENDAHARA
+    // ADMIN DAN BENDAHARA
     // ----------------------------------------------
+
     Route::middleware('role:admin,bendahara')->group(function () {
-        Route::get('/kategori', [KategoriController::class, 'index'])->name('kategori.index');
-        Route::resource('kegiatan', KegiatanController::class)->except(['show']);
+
+        Route::get('/kategori', [KategoriController::class, 'index'])
+            ->name('kategori.index');
+
+        Route::resource('kegiatan', KegiatanController::class)
+            ->except(['show']);
 
         // Unduhan bukti transaksi
         Route::get('/transaksi/{transaksi}/bukti', [TransaksiController::class, 'bukti'])
@@ -68,13 +97,16 @@ Route::middleware(['auth'])->group(function () {
 
     // ----------------------------------------------
     // SEMUA PERAN YANG LOGIN
+    // ADMIN, BENDAHARA, ANGGOTA
     // ----------------------------------------------
+
     Route::middleware('role:admin,bendahara,anggota')->group(function () {
 
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::resource('transaksi', TransaksiController::class)->only(['index', 'show']);
+        Route::resource('transaksi', TransaksiController::class)
+            ->only(['index', 'show']);
 
         Route::get('/kas', [KasController::class, 'index'])
             ->name('kas.index');

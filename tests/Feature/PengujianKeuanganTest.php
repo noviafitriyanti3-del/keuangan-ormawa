@@ -283,13 +283,15 @@ class PengujianKeuanganTest extends TestCase
 
     public function test_C01b_transaksi_pada_tanggal_akhir_periode_ikut_dihitung(): void
     {
-        // Hanya bermakna di MySQL: SQLite menyimpan tanggal dengan jam sehingga batas akhir terlewat.
-        if (\Illuminate\Support\Facades\DB::getDriverName() === 'sqlite') {
-            $this->markTestSkipped('Uji manual di MySQL: transaksi tanggal 31 Okt harus masuk laporan 1-31 Okt.');
-        }
+        $this->buat([
+            'tanggal' => '2026-10-31',
+            'jumlah' => 80000,
+        ]);
 
-        $this->buat(['tanggal' => '2026-10-31', 'jumlah' => 80000]);
-        $l = $this->laporan();
+        $l = $this->laporan([
+            'tanggal_mulai' => '2026-10-01',
+            'tanggal_akhir' => '2026-10-31',
+        ]);
 
         $this->assertEquals(80000, (float) $l->total_pemasukan);
     }

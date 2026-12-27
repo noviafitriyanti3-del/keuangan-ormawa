@@ -413,7 +413,32 @@ class KeuanganTest extends TestCase
 
     public function test_form_simpan_laporan_tidak_tampil_untuk_anggota(): void
     {
-        $this->actingAs($this->anggota)->get('/laporan')->assertOk()->assertDontSee(route('laporan.store'));
-        $this->actingAs($this->admin)->get('/laporan')->assertSee(route('laporan.store'));
+        $responseAnggota = $this->actingAs($this->anggota)
+            ->get('/laporan');
+
+        $responseAnggota->assertOk();
+
+        $htmlAnggota = $responseAnggota->getContent();
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/<form\b(?=[^>]*\bmethod=["\']POST["\'])(?=[^>]*\baction=["\']'
+            . preg_quote(route('laporan.store'), '/')
+            . '["\'])[^>]*>/i',
+            $htmlAnggota
+        );
+
+        $responseAdmin = $this->actingAs($this->admin)
+            ->get('/laporan');
+
+        $responseAdmin->assertOk();
+
+        $htmlAdmin = $responseAdmin->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<form\b(?=[^>]*\bmethod=["\']POST["\'])(?=[^>]*\baction=["\']'
+            . preg_quote(route('laporan.store'), '/')
+            . '["\'])[^>]*>/i',
+            $htmlAdmin
+        );
     }
 }
