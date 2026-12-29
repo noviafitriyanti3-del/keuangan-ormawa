@@ -14,7 +14,7 @@
 
     <script>
         document.documentElement.dataset.theme = 'light';
-        try { document.documentElement.dataset.side = localStorage.getItem('sidebar') || 'mini'; } catch (e) {}
+        try { document.documentElement.dataset.side = localStorage.getItem('sidebar') || 'open'; } catch (e) {}
     </script>
 
     <style>
@@ -150,14 +150,17 @@
         @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
         /* ===== SIDEBAR KACA BERLABEL ===== */
         :root { --lebar: 248px; --g1: #1B0A0E; --g2: #3A0F18; --g3: #130608; }
-        :root[data-theme="light"] { --g1: #FCF5F1; --g2: #F4DEDA; --g3: #EBD8C2; }
+        :root[data-theme="light"] { --g1: #F8F7F5; --g2: #EFEDEA; --g3: #E5E2DD; --bg: #F3F2F0; --surface: rgba(255,255,255,.55); --surface-2: rgba(30,27,27,.045); --border: rgba(30,27,27,.09); --field: rgba(255,255,255,.72); --bayang: rgba(30,27,27,.08); --blob-a: #D3CFC9; --blob-b: #FFFFFF; --blob-op: .7; }
         :root[data-side="mini"] { --lebar: 76px; }
         html { background: linear-gradient(135deg, var(--g1), var(--g2) 55%, var(--g3)) fixed; }
         body { background: none; }
         .rail { width: var(--lebar); align-items: stretch; padding: 14px 12px; gap: 6px; transition: width .3s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
         .rail .brand { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 2px; margin-bottom: 8px; color: var(--heading); text-decoration: none; font-weight: 700; line-height: 16px; }
         .rail .brand img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; background: transparent; object-fit: contain; }
-        .rail .brand small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+        .rail .brand .lbl { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 19px; background: linear-gradient(180deg, #B01535 0%, #7A0B22 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #9A1230; }
+        .rail .brand .lbl { position: relative; padding-left: 15px; }
+        .rail .brand .lbl::before { content: ''; position: absolute; left: 0; top: -3px; bottom: -3px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #B01535, #7A0B22); }
+        .rail .brand small { display: block; font-weight: 800; font-size: 18px; letter-spacing: -.02em; line-height: 19px; background: linear-gradient(180deg, #B8213F 0%, #8A1229 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #A01A38; }
         .menu { align-items: stretch; gap: 4px; overflow-y: auto; scrollbar-width: none; }
         .rail a.item, .rail button.item { width: 100%; height: 44px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; padding: 0 13px; border-radius: 14px; background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; }
         .rail a.item:hover, .rail button.item:hover { background: var(--surface-2); transform: none; }
@@ -182,6 +185,7 @@
         .panel, .card { background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%); }
         @media (max-width: 1100px) { :root { --lebar: 76px; } .rail .lbl { display: none; } .rail a.item, .rail button.item { justify-content: center; padding: 0; } .rail .brand, .kartu-user { justify-content: center; } #ciutkan { display: none; } }
         @media (max-width: 639px) { #ciutkan { display: none; } .shell { margin-left: 0; } }
+        @media (max-width: 639px) { .bottom-nav { background: rgba(250,249,247,.94); box-shadow: 0 -8px 24px rgba(30,27,27,.08); } .lainnya-menu { background: #FAF9F7; } }
         /* ===== PEMASUKAN HIJAU, PENGELUARAN MERAH (ubah di sini bila ingin ditukar) ===== */
         :root { --masuk: #0E7A3C; --masuk-bg: rgba(22,163,74,.13); --masuk-ring: rgba(22,163,74,.28); --keluar: #C4202B; --keluar-bg: rgba(220,38,38,.12); --keluar-ring: rgba(220,38,38,.28); }
         .nominal { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
